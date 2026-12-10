@@ -1,6 +1,6 @@
 # macSteam+ — Steam unlocker for macOS (Apple Silicon)
 
-**macSteam+** (`macsteamplus`) is a Steam unlock client for **Apple Silicon Macs** (M1, M2, M3, M4). Think SteamTools / OpenSteamTool / SLSsteam, but native to macOS. It unlocks games in the real Steam client, imports `.lua` manifests with depot keys, and downloads games through Steam itself.
+**macSteam+** (`macsteamplus`) is a Steam unlock client for **every Apple Silicon Mac**: any M-series chip (M1 and later, including Pro, Max and Ultra). Think SteamTools / OpenSteamTool / SLSsteam, but native to macOS. It unlocks games in the real Steam client, imports `.lua` manifests with depot keys, and downloads games through Steam itself.
 
 It's a fork of [crghofficial/macsteam](https://github.com/crghofficial/macsteam) with extra fixes and speed improvements for large libraries. **Intel Macs are not supported.**
 
@@ -82,6 +82,21 @@ The config app:
 cd macsteam-app
 bash make_app.sh
 ```
+
+The version and build number live in `src/version.h`.
+
+## Releasing
+
+`scripts/release.sh` builds the dylib and the app, packages the DMG, signs it for Sparkle and adds it to `appcast.xml`:
+
+```bash
+scripts/release.sh 1.0.1-plus --notes notes.md            # build + sign, review locally
+scripts/release.sh 1.0.1-plus --notes notes.md --publish  # also commit, push and create the GitHub release
+```
+
+Locally it signs with the Keychain key `macsteamplus` and checks that the key matches the app's `SUPublicEDKey`.
+
+From GitHub Actions, run the **Release** workflow. It needs the repository secret `SPARKLE_ED_PRIVATE_KEY` (export it with `generate_keys --account macsteamplus -x key.txt`). Set the repository variable `SPARKLE_ED_PUBLIC_KEY` too if you want the key checked against the app.
 
 The repo also has an experimental launcher that doesn't modify the Steam app bundle. It's not meant for normal use.
 
