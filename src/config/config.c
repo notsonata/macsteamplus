@@ -83,6 +83,21 @@ static int append_int(int **arr, int *count, int *cap, int value) {
     return 0;
 }
 
+static int append_dk_group(sx_config_t *cfg, int app_id) {
+    if (cfg->dk_count >= cfg->dk_cap) {
+        int new_cap = (cfg->dk_cap == 0) ? 64 : (cfg->dk_cap * 2);
+        sx_depot_key_group_t *grown = (sx_depot_key_group_t *)realloc(
+            cfg->depot_keys, (size_t)new_cap * sizeof(sx_depot_key_group_t));
+        if (!grown) return -1;
+        cfg->depot_keys = grown;
+        cfg->dk_cap = new_cap;
+    }
+    int idx = cfg->dk_count++;
+    cfg->depot_keys[idx].app_id = app_id;
+    cfg->depot_keys[idx].depot_count = 0;
+    return idx;
+}
+
 int sx_config_load(const char *path, sx_config_t *cfg) {
     if (!path || !cfg) return -1;
     memset(cfg, 0, sizeof(*cfg));
@@ -158,10 +173,11 @@ int sx_config_load(const char *path, sx_config_t *cfg) {
                             dk_idx = i; break;
                         }
                     }
-                    if (dk_idx < 0 && cfg->dk_count < SX_CONFIG_MAX_DK) {
-                        dk_idx = cfg->dk_count++;
-                        cfg->depot_keys[dk_idx].app_id = dk_current_app;
-                        cfg->depot_keys[dk_idx].depot_count = 0;
+                    if (dk_idx < 0) {
+                        dk_idx = append_dk_group(cfg, dk_current_app);
+                        if (dk_idx < 0)
+                            SX_ERR("config: out of memory adding depot key group %d (dropped)",
+                                   dk_current_app);
                     }
                     if (dk_idx >= 0) {
                         int dc = cfg->depot_keys[dk_idx].depot_count;
@@ -173,6 +189,9 @@ int sx_config_load(const char *path, sx_config_t *cfg) {
                             snprintf(cfg->depot_keys[dk_idx].depots[dc].key,
                                      sizeof(cfg->depot_keys[dk_idx].depots[dc].key), "%s", tmp);
                             cfg->depot_keys[dk_idx].depot_count++;
+                        } else {
+                            SX_WARN("config: app %d has more than %d depot keys, depot %s dropped",
+                                    dk_current_app, SX_CONFIG_MAX_DEPOTS, key);
                         }
                     }
                 }
@@ -191,6 +210,7 @@ void sx_config_free(sx_config_t *cfg) {
     if (!cfg) return;
     free(cfg->app_ids); cfg->app_ids = NULL; cfg->app_count = 0;
     free(cfg->package_ids); cfg->package_ids = NULL; cfg->pkg_count = 0;
+    free(cfg->depot_keys); cfg->depot_keys = NULL; cfg->dk_count = 0; cfg->dk_cap = 0;
 }
 
 static int contains_int(const int *values, int count, int target) {

@@ -5,8 +5,16 @@
 #include <stddef.h>
 #include <stdatomic.h>
 
-#define SX_CONFIG_MAX_DK       256
 #define SX_CONFIG_MAX_DEPOTS   64
+
+typedef struct {
+    int app_id;
+    struct {
+        int  depot_id;
+        char key[65];
+    } depots[SX_CONFIG_MAX_DEPOTS];
+    int depot_count;
+} sx_depot_key_group_t;
 
 typedef struct sx_config {
     int  *app_ids;
@@ -15,15 +23,9 @@ typedef struct sx_config {
     int  *package_ids;
     int   pkg_count;
 
-    struct {
-        int app_id;
-        struct {
-            int  depot_id;
-            char key[65];
-        } depots[SX_CONFIG_MAX_DEPOTS];
-        int depot_count;
-    } depot_keys[SX_CONFIG_MAX_DK];
+    sx_depot_key_group_t *depot_keys;   // grows as needed; no fixed cap
     int dk_count;
+    int dk_cap;
 
     int hide_whats_new;
 } sx_config_t;
