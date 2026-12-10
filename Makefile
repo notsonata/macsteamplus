@@ -38,6 +38,7 @@ SRCS := src/core/loader.c \
         src/util/log.c \
         src/util/file.c \
         src/util/hex.c \
+        src/util/appinfo.c \
         src/config/config.c \
         src/resolver/aob.c \
         src/resolver/anchor.c \
