@@ -29,6 +29,7 @@ final class ImportViewController: NSViewController {
     private var applyButton: NSButton!
     private var sizeSlider: ResettableSlider!
     private var pickButton: NSButton!
+    private var findButton: NSButton!
     private var spinner: NSProgressIndicator!
 
     // Hidden until a batch loads; the drop well already prompts.
@@ -92,6 +93,7 @@ final class ImportViewController: NSViewController {
         dropView.onActivate = { [weak self] in self?.pickZipAction() }
 
         pickButton = makeButton(title: "Choose Files…", target: self, action: #selector(pickZipAction))
+        findButton = makeButton(title: "Find on LuaTools…", target: self, action: #selector(findOnLuaTools))
 
         spinner = NSProgressIndicator()
         spinner.translatesAutoresizingMaskIntoConstraints = false
@@ -175,6 +177,7 @@ final class ImportViewController: NSViewController {
 
         root.addSubview(dropView)
         root.addSubview(pickButton)
+        root.addSubview(findButton)
         root.addSubview(spinner)
         root.addSubview(statusLabel)
         root.addSubview(reviewCaption)
@@ -203,7 +206,10 @@ final class ImportViewController: NSViewController {
             pickButton.centerXAnchor.constraint(equalTo: dropView.centerXAnchor),
             pickButton.topAnchor.constraint(equalTo: dropView.centerYAnchor, constant: 44),
 
-            statusLabel.topAnchor.constraint(equalTo: pickButton.bottomAnchor, constant: 8),
+            findButton.centerXAnchor.constraint(equalTo: dropView.centerXAnchor),
+            findButton.topAnchor.constraint(equalTo: pickButton.bottomAnchor, constant: 8),
+
+            statusLabel.topAnchor.constraint(equalTo: findButton.bottomAnchor, constant: 8),
             statusLabel.centerXAnchor.constraint(equalTo: dropView.centerXAnchor),
 
             spinner.centerYAnchor.constraint(equalTo: pickButton.centerYAnchor),
@@ -214,12 +220,15 @@ final class ImportViewController: NSViewController {
             addButton.topAnchor.constraint(equalTo: root.topAnchor, constant: M),
             addButton.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -M),
 
+            findButton.firstBaselineAnchor.constraint(equalTo: addButton.firstBaselineAnchor),
+            findButton.trailingAnchor.constraint(equalTo: addButton.leadingAnchor, constant: -8),
+
             reviewCaption.firstBaselineAnchor.constraint(equalTo: addButton.firstBaselineAnchor),
             reviewCaption.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: M),
 
             statusLabel.firstBaselineAnchor.constraint(equalTo: addButton.firstBaselineAnchor),
             statusLabel.leadingAnchor.constraint(equalTo: reviewCaption.trailingAnchor, constant: 12),
-            statusLabel.trailingAnchor.constraint(lessThanOrEqualTo: addButton.leadingAnchor, constant: -12),
+            statusLabel.trailingAnchor.constraint(lessThanOrEqualTo: findButton.leadingAnchor, constant: -12),
 
             spinner.centerYAnchor.constraint(equalTo: addButton.centerYAnchor),
             spinner.trailingAnchor.constraint(equalTo: addButton.leadingAnchor, constant: -8),
@@ -277,6 +286,13 @@ final class ImportViewController: NSViewController {
 
     func pickZip() { pickZipAction() }
 
+    @objc private func findOnLuaTools() {
+        let browser = LuaToolsSearchViewController { [weak self] file in
+            self?.loadPlans(from: [file], removeAfterRead: true)
+        }
+        presentAsSheet(browser)
+    }
+
     @objc private func pickZipAction() {
         let panel = NSOpenPanel()
         panel.allowsMultipleSelection = true
@@ -288,12 +304,16 @@ final class ImportViewController: NSViewController {
         }
     }
 
-    private func loadPlans(from urls: [URL]) {
-        guard !isBusy, !urls.isEmpty else { return }
+    private func loadPlans(from urls: [URL], removeAfterRead: Bool = false) {
+        // Temporary downloads must not outlive an early return.
+        let discard = {
+            if removeAfterRead { urls.forEach { try? FileManager.default.removeItem(at: $0) } }
+        }
+        guard !isBusy, !urls.isEmpty else { discard(); return }
         let sources = urls.filter {
             ["zip", "lua"].contains($0.pathExtension.lowercased()) || $0.hasDirectoryPath
         }
-        guard !sources.isEmpty else { return }
+        guard !sources.isEmpty else { discard(); return }
 
         if items.isEmpty { ZipImporter.sweepStaleExtractDirs() }
 
@@ -321,6 +341,7 @@ final class ImportViewController: NSViewController {
                 } catch {
                     failures.append("\(src.lastPathComponent): \(error.localizedDescription)")
                 }
+                if removeAfterRead { try? FileManager.default.removeItem(at: src) }
             }
             self.setBusy(false, status: nil)
             if self.batchGeneration != generation {
@@ -390,6 +411,7 @@ final class ImportViewController: NSViewController {
         isBusy = busy
         if busy { spinner.startAnimation(nil) } else { spinner.stopAnimation(nil) }
         pickButton.isEnabled = !busy
+        findButton.isEnabled = !busy
         dropView.isEnabled = !busy
         if busy { applyButton.isEnabled = false }
         sizeSlider.isEnabled = !busy
@@ -419,6 +441,7 @@ final class ImportViewController: NSViewController {
         addButton.isHidden = !review
         dropView.isHidden = !(newPane == .empty)
         pickButton.isHidden = !(newPane == .empty)
+        findButton.isHidden = success
         successView.isHidden = !success
         applyButton.isHidden = success
 

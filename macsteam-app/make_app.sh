@@ -36,6 +36,7 @@ mkdir -p "$APP/Contents/Frameworks"
 cp ".build/release/$BIN_NAME" "$APP/Contents/MacOS/$BIN_NAME"
 install_name_tool -add_rpath @executable_path/../Frameworks "$APP/Contents/MacOS/$BIN_NAME"
 cp "$ICON_SRC" "$APP/Contents/Resources/AppIcon.icns"
+cp ../THIRD_PARTY_NOTICES.md "$APP/Contents/Resources/THIRD_PARTY_NOTICES.md"
 
 # Built by the top-level Makefile (make rebuild).
 DYLIB_SRC="../out/macsteam.dylib"
@@ -70,6 +71,16 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <key>LSApplicationCategoryType</key> <string>public.app-category.utilities</string>
     <key>NSHumanReadableCopyright</key> <string>© 2026 Selectively11</string>
     <key>NSHighResolutionCapable</key> <true/>
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSExceptionDomains</key>
+        <dict>
+            <key>167.235.229.108</key>
+            <dict>
+                <key>NSExceptionAllowsInsecureHTTPLoads</key> <true/>
+            </dict>
+        </dict>
+    </dict>
     <key>NSPrincipalClass</key>        <string>NSApplication</string>
     <key>SUFeedURL</key>               <string>https://raw.githubusercontent.com/notsonata/macsteamplus/main/appcast.xml</string>
     <key>SUPublicEDKey</key>           <string>C4SaDdyqA2aooky81lxjP4qNXoR3Y8krPGKl+6Mxykg=</string>

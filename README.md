@@ -10,6 +10,7 @@ It's a fork of [crghofficial/macsteam](https://github.com/crghofficial/macsteam)
 
 - **Game ownership spoofing**: Steam treats unlocked games and DLC as owned.
 - **Lua manifest import**: drag in a `.lua` (or a zip of them) and macSteam+ adds the app IDs, DLC and depot decryption keys.
+- **LuaTools search and fetch**: search for a Steam game from the Import tab, check sources, and fetch a manifest ZIP directly from the public Ryuu or Sushi sources listed by [LuaTools](https://github.com/madoiscool/lt_api_links/blob/main/load_free_manifest_apis). The LuaTools download API is also available as a recommended alternative: connect your Discord account to lua.tools and paste an access token in the search window. Fetched ZIPs go through the normal import review.
 - **License injection and downloading**: games install and update through the normal Steam download queue.
 - **Manifest request codes**: fetched automatically from the OpenSteamTool endpoint.
 - **Achievement schema fetching**: based on the approach from [SLSsteam](https://github.com/AceSLS/SLSsteam).
@@ -49,7 +50,7 @@ Your config lives in `~/Library/Application Support/macSteam/config.yaml` and th
 1. The config app copies `macsteam.dylib` into the Steam app bundle and adds it to Steam's `DYLD_INSERT_LIBRARIES`.
 2. When Steam starts, the dylib finds the Steam functions it needs by signature and hooks them (ownership checks, licenses, depot decryption keys, manifest request codes and more).
 
-Nothing is sent anywhere except manifest request code lookups to the OpenSteamTool endpoint and Steam's own traffic.
+The LuaTools search flow contacts Steam for game search, the LuaTools manifest backend for source availability, and the chosen source or lua.tools for downloads. Steam downloads and manifest request code lookups continue to use their existing endpoints.
 
 ## Troubleshooting / FAQ
 
@@ -105,6 +106,7 @@ The repo also has an experimental launcher that doesn't modify the Steam app bun
 - [crghofficial/macsteam](https://github.com/crghofficial/macsteam): the original macSteam, which this fork builds on.
 - [SLSsteam](https://github.com/AceSLS/SLSsteam) by AceSLS: the approach behind the achievement schema fetcher.
 - OpenSteamTool: the manifest request code endpoint.
+- [LuaTools](https://github.com/madoiscool/LuaTools): the search and fetch flow, used under the MIT License. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Contributing
 

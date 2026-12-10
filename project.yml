@@ -43,6 +43,10 @@ targets:
         LSApplicationCategoryType: public.app-category.utilities
         NSHumanReadableCopyright: "© 2026 Selectively11"
         NSHighResolutionCapable: true
+        NSAppTransportSecurity:
+          NSExceptionDomains:
+            167.235.229.108:
+              NSExceptionAllowsInsecureHTTPLoads: true
         NSPrincipalClass: NSApplication
         SUFeedURL: "https://raw.githubusercontent.com/notsonata/macsteamplus/main/appcast.xml"
         SUPublicEDKey: "C4SaDdyqA2aooky81lxjP4qNXoR3Y8krPGKl+6Mxykg="
