@@ -3,7 +3,7 @@ import Foundation
 
 enum MacCrab {
 
-    static let supportedVersion = "1788652215"
+    static let supportedVersion = "1794536281"
 
     static let localServerURL = "http://localhost:1666"
 
