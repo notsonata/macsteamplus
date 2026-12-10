@@ -13,6 +13,14 @@ if [ ! -f "$ICON_SRC" ]; then
     swift make_icon.swift
 fi
 
+# Version and build number come from src/version.h.
+MS_VERSION=$(sed -n 's/.*MACSTEAM_VERSION[[:space:]]*"\(.*\)".*/\1/p' ../src/version.h)
+MS_BUILD=$(sed -n 's/.*MACSTEAM_BUILD[[:space:]]*\([0-9][0-9]*\).*/\1/p' ../src/version.h)
+if [ -z "$MS_VERSION" ] || [ -z "$MS_BUILD" ]; then
+    echo "error: could not read MACSTEAM_VERSION / MACSTEAM_BUILD from src/version.h" >&2
+    exit 1
+fi
+
 swift build -c release
 
 rm -rf "$APP"
@@ -26,7 +34,6 @@ cp "$ICON_SRC" "$APP/Contents/Resources/AppIcon.icns"
 
 # Built by the top-level Makefile (make rebuild).
 DYLIB_SRC="../out/macsteam.dylib"
-MS_VERSION=$(sed -n 's/.*MACSTEAM_VERSION[[:space:]]*"\(.*\)".*/\1/p' ../src/version.h)
 if [ -f "$DYLIB_SRC" ]; then
     cp "$DYLIB_SRC" "$APP/Contents/Resources/macsteam.dylib"
     printf '%s' "$MS_VERSION" > "$APP/Contents/Resources/macsteam.dylib.version"
@@ -52,8 +59,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <key>CFBundleExecutable</key>      <string>$BIN_NAME</string>
     <key>CFBundleIconFile</key>        <string>AppIcon</string>
     <key>CFBundlePackageType</key>     <string>APPL</string>
-    <key>CFBundleShortVersionString</key> <string>1.0.0-plus</string>
-    <key>CFBundleVersion</key>         <string>15</string>
+    <key>CFBundleShortVersionString</key> <string>$MS_VERSION</string>
+    <key>CFBundleVersion</key>         <string>$MS_BUILD</string>
     <key>LSMinimumSystemVersion</key>  <string>13.0</string>
     <key>LSApplicationCategoryType</key> <string>public.app-category.utilities</string>
     <key>NSHumanReadableCopyright</key> <string>© 2026 Selectively11</string>

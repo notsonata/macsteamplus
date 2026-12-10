@@ -3,10 +3,10 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version tag (e.g. 0.8.1)"
+        description: "Version (e.g. 1.0.1-plus). Build number is bumped automatically."
         required: true
       release_notes:
-        description: "Release notes"
+        description: "Release notes (markdown; '- ' lines become appcast bullets)"
         required: false
         default: ""
 
@@ -15,33 +15,35 @@ jobs:
     runs-on: macos-15
     permissions:
       contents: write
+    concurrency: release
     steps:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
+          ref: main
 
-      - name: Build dylib
-        run: make -j$(sysctl -n hw.ncpu)
-
-      - name: Build config app
-        working-directory: macsteam-app
-        run: ./make_app.sh
-
-      - name: Package DMG
+      - name: Configure git
         run: |
-          APP="macsteam-app/macSteam Config.app"
-          DMG="macSteam-${{ inputs.version }}.dmg"
-          hdiutil create -volname "macSteam" -srcfolder "$APP" -ov -format UDZO "$DMG"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-      - name: Create GitHub Release
+      - name: Write release notes
+        env:
+          NOTES: ${{ inputs.release_notes }}
+          VERSION: ${{ inputs.version }}
+        run: printf '%s\n' "${NOTES:-macSteam+ $VERSION}" > "$RUNNER_TEMP/notes.md"
+
+      - name: Build, sign and publish
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SPARKLE_ED_PRIVATE_KEY: ${{ secrets.SPARKLE_ED_PRIVATE_KEY }}
+          SPARKLE_ED_PUBLIC_KEY: ${{ vars.SPARKLE_ED_PUBLIC_KEY }}
+          RELEASE_REPO: ${{ github.repository }}
+          RELEASE_REMOTE: origin
+          VERSION: ${{ inputs.version }}
         run: |
-          DMG="macSteam-${{ inputs.version }}.dmg"
-          NOTES="${{ inputs.release_notes }}"
-          if [ -z "$NOTES" ]; then
-            NOTES="macSteam v${{ inputs.version }}"
+          if [ -z "$SPARKLE_ED_PRIVATE_KEY" ]; then
+            echo "::error::SPARKLE_ED_PRIVATE_KEY secret is not set"
+            exit 1
           fi
-          gh release create "v${{ inputs.version }}" "$DMG" \
-            --title "v${{ inputs.version }}" \
-            --notes "$NOTES"
+          scripts/release.sh "$VERSION" --notes "$RUNNER_TEMP/notes.md" --publish
