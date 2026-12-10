@@ -52,15 +52,15 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <key>CFBundleExecutable</key>      <string>$BIN_NAME</string>
     <key>CFBundleIconFile</key>        <string>AppIcon</string>
     <key>CFBundlePackageType</key>     <string>APPL</string>
-    <key>CFBundleShortVersionString</key> <string>0.8.3</string>
-    <key>CFBundleVersion</key>         <string>14</string>
+    <key>CFBundleShortVersionString</key> <string>1.0.0-plus</string>
+    <key>CFBundleVersion</key>         <string>15</string>
     <key>LSMinimumSystemVersion</key>  <string>13.0</string>
     <key>LSApplicationCategoryType</key> <string>public.app-category.utilities</string>
     <key>NSHumanReadableCopyright</key> <string>© 2026 Selectively11</string>
     <key>NSHighResolutionCapable</key> <true/>
     <key>NSPrincipalClass</key>        <string>NSApplication</string>
-    <key>SUFeedURL</key>               <string>https://raw.githubusercontent.com/crghofficial/macsteam/main/appcast.xml</string>
-    <key>SUPublicEDKey</key>           <string>rDOXzJ+vt12aWeu9hATgvz6q46MlRcgR4gbTfj5YuWQ=</string>
+    <key>SUFeedURL</key>               <string>https://raw.githubusercontent.com/notsonata/macsteamplus/main/appcast.xml</string>
+    <key>SUPublicEDKey</key>           <string>C4SaDdyqA2aooky81lxjP4qNXoR3Y8krPGKl+6Mxykg=</string>
 </dict>
 </plist>
 PLIST
