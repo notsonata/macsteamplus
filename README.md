@@ -11,6 +11,7 @@ It's a fork of [crghofficial/macsteam](https://github.com/crghofficial/macsteam)
 - **Game ownership spoofing**: Steam treats unlocked games and DLC as owned.
 - **Lua manifest import**: drag in a `.lua` (or a zip of them) and macSteam+ adds the app IDs, DLC and depot decryption keys.
 - **LuaTools search and fetch**: search for a Steam game from the Import tab, check sources, and fetch a manifest ZIP directly from the public Ryuu or Sushi sources listed by [LuaTools](https://github.com/madoiscool/lt_api_links/blob/main/load_free_manifest_apis). The LuaTools download API is also available as a recommended alternative: connect your Discord account to lua.tools and paste an access token in the search window. Fetched ZIPs go through the normal import review.
+- **Steamless for NotProton games**: from Windows Tools, choose a Windows `.exe` installed through [NotProton](https://github.com/NotProtonNot/NotProton). macSteam+ downloads [Steamless](https://github.com/atom0s/Steamless) v3.1.0.5 from GitHub, checks it against a pinned SHA-256, runs it with Mono, and keeps the original as `.steamless.bak`. Install Mono first with `brew install mono`. SteamAutoCrack is not integrated: its published Windows Desktop GUI requires a separate .NET runtime inside CrossOver.
 - **License injection and downloading**: games install and update through the normal Steam download queue.
 - **Manifest request codes**: fetched automatically from the OpenSteamTool endpoint.
 - **Achievement schema fetching**: based on the approach from [SLSsteam](https://github.com/AceSLS/SLSsteam).

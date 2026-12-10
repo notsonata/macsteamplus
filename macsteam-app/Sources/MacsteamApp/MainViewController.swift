@@ -10,11 +10,13 @@ final class MainViewController: NSSplitViewController {
     private var configVC: ConfigViewController!
     private var installVC: InstallViewController!
     private var repairVC: RepairViewController!
+    private var windowsToolsVC: WindowsToolsViewController!
 
     enum Item: Equatable {
         case install
         case repair
         case importZip
+        case windowsTools
         case config(ConfigViewController.Section)
     }
 
@@ -33,6 +35,7 @@ final class MainViewController: NSSplitViewController {
         configVC = ConfigViewController(store: store)
         installVC = InstallViewController()
         repairVC = RepairViewController()
+        windowsToolsVC = WindowsToolsViewController()
 
         detailContainerVC = NSViewController()
         detailContainerVC.view = NSView()
@@ -40,6 +43,7 @@ final class MainViewController: NSSplitViewController {
         detailContainerVC.addChild(repairVC)
         detailContainerVC.addChild(importVC)
         detailContainerVC.addChild(configVC)
+        detailContainerVC.addChild(windowsToolsVC)
 
         sidebarVC = SidebarViewController(onSelect: { [weak self] item in
             self?.show(item)
@@ -81,6 +85,9 @@ final class MainViewController: NSSplitViewController {
         case .importZip:
             child = importVC
             title = "Import Apps"
+        case .windowsTools:
+            child = windowsToolsVC
+            title = "Windows Game Tools"
         case .config(let section):
             configVC.select(section: section)
             child = configVC
