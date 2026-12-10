@@ -1,35 +1,72 @@
-# macsteam 
+# macSteam+ — Steam unlocker for macOS (Apple Silicon)
 
-"Steam unlock client" for macOS. ARM macOS, specifically. **This does not support Intel Macs!**
+**macSteam+** (`macsteamplus`) is a Steam unlock client for **Apple Silicon Macs** (M1, M2, M3, M4). Think SteamTools / OpenSteamTool / SLSsteam, but native to macOS. It unlocks games in the real Steam client, imports `.lua` manifests with depot keys, and downloads games through Steam itself.
 
-## Huh?
+It's a fork of [crghofficial/macsteam](https://github.com/crghofficial/macsteam) with extra fixes and speed improvements for large libraries. **Intel Macs are not supported.**
 
-If you don't know what a Steam Unlock Client is, think 'SteamTools/OpenSteamTool/HubcapTools'. SLSSteam if you have good taste. If you don't know what those are, this isn't for you.
+[Download the latest release](https://github.com/notsonata/macsteamplus/releases/latest)
 
-This is a minimal unlock client, at the moment. It supports game ownership spoofing ('unlocking') and license injection/downloading. It also has an achievement schema fetcher that is, umm, heavily 'inspired' by the one used in [SLSSteam](https://github.com/AceSLS/SLSsteam) but is no where as good or as well tested as that component was re-engineered hastily over the course of a few hours so that I could release.... 
+## Features
 
-Other than that one thing, this is an original work. It is _not_ a port of OpenSteamTool or SLSSteam to macOS. 
+- **Game ownership spoofing**: Steam treats unlocked games and DLC as owned.
+- **Lua manifest import**: drag in a `.lua` (or a zip of them) and macSteam+ adds the app IDs, DLC and depot decryption keys.
+- **License injection and downloading**: games install and update through the normal Steam download queue.
+- **Manifest request codes**: fetched automatically from the OpenSteamTool endpoint.
+- **Achievement schema fetching**: based on the approach from [SLSsteam](https://github.com/AceSLS/SLSsteam).
+- **Config app (macSteam Config)**: install or remove the dylib, import games, toggle features, and pin Steam to a supported build.
+- **Signature-based hooking**: function lookups survive most Steam client updates.
 
-Manifests for injected games are fetched from the OpenSteamTool endpoint, as needed. I didn't want to build my own manifest delivery endpoint, theirs has been reliable [EDIT: this aged well!] so it is used. Open source stuff and all that.
+## What's new in macSteam+
 
-## How?
+Compared with upstream macSteam 0.8.3:
 
-1. The config app deploys a dylib 'into' the Steam app bundle. 
-2. A dylib (`macsteam.dylib`) is injected into Steam on launch, which does the unlock work.
+- **No 256-game limit on depot keys.** Upstream silently dropped depot keys after the 256th game, which caused *"Content still encrypted"* / *"Missing decryption key"* errors on large libraries. macSteam+ loads all of them and logs anything it can't load.
+- **Steam no longer freezes when downloading.** Manifest request codes used to be fetched on Steam's main engine thread with no timeout, so a slow or unreachable server hung the whole client. Lookups now time out after 5 seconds, and repeated failures are skipped for 60 seconds instead of stalling on every depot.
+- **Parallel manifest prefetch.** When you download a game, macSteam+ reads the game's and all its DLC's depots from Steam's `appinfo.vdf` and fetches every manifest request code in parallel. A game with 450 DLC depots goes from about 8 minutes of frozen Steam to about 30 seconds.
+- **Correct supported-build check.** The config app no longer warns that Steam is "newer than the supported version" on the build it actually supports.
+- **Own update feed.** The config app updates from this fork's releases.
 
-Pretty boring. 
+## Supported Steam version
 
-## macSteam Config
+| macSteam+ | Steam client build | Architecture |
+|-----------|--------------------|--------------|
+| 1.0.0-plus | 1794536281 | arm64 (Apple Silicon) |
 
-The companion app can handle all the basics. It can deploy the macSteam dylib, it can import games, you can use it to remove games from your unlock list, you can toggle the features that support being toggled (with more to come). You can also edit the config by hand by going to ```~/Library/Application Support/macSteam``` and editing the config file.
+If Steam updates to a newer build, the config app offers to pin Steam back to the supported build.
 
-## Usage
+## Install
 
-Download the latest release from the [Releases page](https://github.com/crghofficial/macsteam/releases).
+1. Download `macSteam-<version>.dmg` from [Releases](https://github.com/notsonata/macsteamplus/releases/latest).
+2. Open it and drag **macSteam Config** to Applications.
+3. Open macSteam Config, go to **Install**, and click **Install**.
+4. When macOS asks whether macSteam Config may modify other apps, allow it.
+5. Import your `.lua` files on the **Import** tab, then launch Steam.
 
-Unzip it. Move macSteam Config to Applications. 
+Your config lives in `~/Library/Application Support/macSteam/config.yaml` and the log is `macsteam.log` in the same folder.
 
-Go to Install, hit Install, let macSteam deploy. You will get a TCC prompt to allow macSteam to modify other applications, allow it.
+## How it works
+
+1. The config app copies `macsteam.dylib` into the Steam app bundle and adds it to Steam's `DYLD_INSERT_LIBRARIES`.
+2. When Steam starts, the dylib finds the Steam functions it needs by signature and hooks them (ownership checks, licenses, depot decryption keys, manifest request codes and more).
+
+Nothing is sent anywhere except manifest request code lookups to the OpenSteamTool endpoint and Steam's own traffic.
+
+## Troubleshooting / FAQ
+
+**Download stuck on "Starting download"**
+Steam can't get manifest request codes. Check `macsteam.log` for `opensteamtool FAILED` or `TIMEOUT`. A common cause is DNS returning only IPv6 addresses on a network without IPv6. Switching your DNS to `1.1.1.1` usually fixes it.
+
+**"Content still encrypted" or "Missing decryption key"**
+The depot key isn't in your config. Re-import the game's `.lua`. On upstream macSteam this also happened to every game after the 256th; macSteam+ fixes that.
+
+**Steam shows "Not Responding" while a download starts**
+Upstream macSteam fetched manifest codes one at a time on Steam's main thread. macSteam+ fetches them in parallel and with a timeout, so update to the latest release.
+
+**Download is slow at "Preallocating" / "Reclaiming disk space"**
+That's Steam reserving space for every file before downloading, one file at a time. Games with many small files (asset-pack DLC, for example) are slow at this step, especially on external drives. Removing DLC you don't need speeds it up a lot.
+
+**Does it work on Intel Macs?**
+No. Only Apple Silicon (arm64).
 
 ## Building from source
 
@@ -46,12 +83,18 @@ cd macsteam-app
 bash make_app.sh
 ```
 
-There is also a science experiment in the repo, a macSteam launcher that does not modify the Steam app bundle in any way. It is included for the enjoyment of others, but is not intended to be used. 
+The repo also has an experimental launcher that doesn't modify the Steam app bundle. It's not meant for normal use.
+
+## Credits
+
+- [crghofficial/macsteam](https://github.com/crghofficial/macsteam): the original macSteam, which this fork builds on.
+- [SLSsteam](https://github.com/AceSLS/SLSsteam) by AceSLS: the approach behind the achievement schema fetcher.
+- OpenSteamTool: the manifest request code endpoint.
 
 ## Contributing
 
-PRs are welcome. I could currently badly use a **real name** and an **icon**.
+Issues and PRs are welcome.
 
 ## License
 
-AGPLV2 with grifters being the reason why.
+[AGPL-3.0](LICENSE), same as upstream.
