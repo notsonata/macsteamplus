@@ -31,8 +31,8 @@ targets:
     info:
       path: macsteam-app/Info.plist
       properties:
-        CFBundleName: macSteam Config
-        CFBundleDisplayName: macSteam Config
+        CFBundleName: macSteam+
+        CFBundleDisplayName: macSteam+
         CFBundleIdentifier: com.macsteam.app
         CFBundleExecutable: MacsteamApp
         CFBundleIconFile: AppIcon

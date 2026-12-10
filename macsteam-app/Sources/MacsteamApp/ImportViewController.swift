@@ -168,6 +168,7 @@ final class ImportViewController: NSViewController {
 
         footerDivider = NSBox()
         footerDivider.boxType = .separator
+        footerDivider.isHidden = true   // layout anchor only; no visible rule
         footerDivider.translatesAutoresizingMaskIntoConstraints = false
 
         let M: CGFloat = Metrics.paneMargin
@@ -419,7 +420,6 @@ final class ImportViewController: NSViewController {
         dropView.isHidden = !(newPane == .empty)
         pickButton.isHidden = !(newPane == .empty)
         successView.isHidden = !success
-        footerDivider.isHidden = success
         applyButton.isHidden = success
 
         let apply = {

@@ -13,7 +13,7 @@ It's a fork of [crghofficial/macsteam](https://github.com/crghofficial/macsteam)
 - **License injection and downloading**: games install and update through the normal Steam download queue.
 - **Manifest request codes**: fetched automatically from the OpenSteamTool endpoint.
 - **Achievement schema fetching**: based on the approach from [SLSsteam](https://github.com/AceSLS/SLSsteam).
-- **Config app (macSteam Config)**: install or remove the dylib, import games, toggle features, and pin Steam to a supported build.
+- **macSteam+ app**: install or remove the dylib, import games, toggle features, and pin Steam to a supported build.
 - **Signature-based hooking**: function lookups survive most Steam client updates.
 
 ## What's new in macSteam+
@@ -37,9 +37,9 @@ If Steam updates to a newer build, the config app offers to pin Steam back to th
 ## Install
 
 1. Download `macSteam-<version>.dmg` from [Releases](https://github.com/notsonata/macsteamplus/releases/latest).
-2. Open it and drag **macSteam Config** to Applications.
-3. Open macSteam Config, go to **Install**, and click **Install**.
-4. When macOS asks whether macSteam Config may modify other apps, allow it.
+2. Open it and drag **macSteam+** to Applications.
+3. Open macSteam+, go to **Install**, and click **Install**.
+4. When macOS asks whether macSteam+ may modify other apps, allow it.
 5. Import your `.lua` files on the **Import** tab, then launch Steam.
 
 Your config lives in `~/Library/Application Support/macSteam/config.yaml` and the log is `macsteam.log` in the same folder.

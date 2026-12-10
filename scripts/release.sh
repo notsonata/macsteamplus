@@ -63,7 +63,7 @@ fi
 make rebuild
 (cd macsteam-app && bash make_app.sh)
 
-APP="macsteam-app/macSteam Config.app"
+APP="macsteam-app/macSteam+.app"
 PLIST="$APP/Contents/Info.plist"
 [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$PLIST")" = "$VERSION" ] || { echo "error: app version mismatch" >&2; exit 1; }
 [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$PLIST")" = "$BUILD" ] || { echo "error: app build mismatch" >&2; exit 1; }
@@ -73,7 +73,7 @@ codesign --verify --deep "$APP"
 mkdir -p release
 DMG="release/macSteam-$VERSION.dmg"
 rm -f "$DMG"
-hdiutil create -volname "macSteam" -srcfolder "$APP" -ov -format UDZO "$DMG" >/dev/null
+hdiutil create -volname "macSteam+" -srcfolder "$APP" -ov -format UDZO "$DMG" >/dev/null
 echo "[release] packaged $DMG"
 
 # --- sign ------------------------------------------------------------------

@@ -106,6 +106,7 @@ final class AppCardListView: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 
         let footerDivider = NSBox()
         footerDivider.boxType = .separator
+        footerDivider.isHidden = true   // layout anchor only; no visible rule
         footerDivider.translatesAutoresizingMaskIntoConstraints = false
 
         list.addSubview(scroll)
@@ -403,6 +404,25 @@ extension AppCardListView: NSMenuDelegate {
 @MainActor
 final class DeletingOutlineView: NSOutlineView {
     var onDeleteKey: (() -> Void)?
+
+    // Give the disclosure chevron breathing room from the rounded selection
+    // edge, and the row content a clear gap after it.
+    private static let chevronInset: CGFloat = 8
+    private static let contentInset: CGFloat = 14
+
+    override func frameOfOutlineCell(atRow row: Int) -> NSRect {
+        var r = super.frameOfOutlineCell(atRow: row)
+        if !r.isEmpty { r.origin.x += Self.chevronInset }
+        return r
+    }
+
+    override func frameOfCell(atColumn column: Int, row: Int) -> NSRect {
+        var r = super.frameOfCell(atColumn: column, row: row)
+        guard column == 0 else { return r }
+        r.origin.x += Self.contentInset
+        r.size.width = max(0, r.size.width - Self.contentInset)
+        return r
+    }
 
     override func keyDown(with event: NSEvent) {
         if deleteKeyCodes.contains(event.keyCode) { onDeleteKey?(); return }

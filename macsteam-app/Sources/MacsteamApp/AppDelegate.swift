@@ -2,7 +2,7 @@ import AppKit
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    private let appName = "macSteam Config"
+    private let appName = "macSteam+"
     let store = ConfigStore()
     private let updaterManager = UpdaterManager.shared
     var window: NSWindow!
@@ -19,10 +19,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         mainVC = MainViewController(store: store)
         window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 820, height: 560),
-            styleMask: [.titled, .closable, .miniaturizable, .resizable],
+            styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
             backing: .buffered, defer: false)
         window.title = appName
-        window.titleVisibility = .hidden
+        // One continuous surface: no separate title-bar background or rule.
+        window.titlebarAppearsTransparent = true
+        window.titlebarSeparatorStyle = .none
         window.tabbingMode = .disallowed
         window.contentViewController = mainVC
 

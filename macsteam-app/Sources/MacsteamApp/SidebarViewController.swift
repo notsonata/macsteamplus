@@ -24,7 +24,7 @@ final class SidebarViewController: NSViewController {
               item: .importZip),
         .leaf(title: "Apps", symbol: ConfigViewController.Section.apps.symbol,
               item: .config(.apps)),
-        .group("macSteam"),
+        .group("macSteam+"),
         .leaf(title: "Install", symbol: "shield.lefthalf.filled",
               item: .install),
         .leaf(title: "Repair Steam", symbol: "wrench.and.screwdriver",

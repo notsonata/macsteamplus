@@ -11,14 +11,6 @@ final class MainViewController: NSSplitViewController {
     private var installVC: InstallViewController!
     private var repairVC: RepairViewController!
 
-    private let titleLabel: NSTextField = {
-        let field = NSTextField(labelWithString: "")
-        field.font = .systemFont(ofSize: NSFont.systemFontSize(for: .regular), weight: .semibold)
-        field.textColor = .labelColor
-        field.alignment = .natural
-        return field
-    }()
-
     enum Item: Equatable {
         case install
         case repair
@@ -94,7 +86,8 @@ final class MainViewController: NSSplitViewController {
             child = configVC
             title = section.title
         }
-        titleLabel.stringValue = title
+        // Native window title: the toolbar lays it out (Liquid Glass style).
+        view.window?.title = title
         swapDetail(to: child.view)
     }
 
@@ -104,8 +97,10 @@ final class MainViewController: NSSplitViewController {
         host.subviews.forEach { $0.removeFromSuperview() }
         newView.translatesAutoresizingMaskIntoConstraints = false
         host.addSubview(newView)
+        // The window uses a full-size content view, so the toolbar overlaps the
+        // top of the detail area; start the pane below it.
         NSLayoutConstraint.activate([
-            newView.topAnchor.constraint(equalTo: host.topAnchor),
+            newView.topAnchor.constraint(equalTo: host.safeAreaLayoutGuide.topAnchor),
             newView.leadingAnchor.constraint(equalTo: host.leadingAnchor),
             newView.trailingAnchor.constraint(equalTo: host.trailingAnchor),
             newView.bottomAnchor.constraint(equalTo: host.bottomAnchor),
@@ -132,7 +127,7 @@ extension MainViewController: NSWindowDelegate {
 
 extension MainViewController: NSToolbarDelegate {
     func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
-        [.sidebarTrackingSeparator, .sectionTitle]
+        [.sidebarTrackingSeparator]
     }
 
     func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
@@ -142,13 +137,7 @@ extension MainViewController: NSToolbarDelegate {
     func toolbar(_ toolbar: NSToolbar,
                  itemForItemIdentifier itemIdentifier: NSToolbarItem.Identifier,
                  willBeInsertedIntoToolbar flag: Bool) -> NSToolbarItem? {
-        guard itemIdentifier == .sectionTitle else { return nil }
-        let item = NSToolbarItem(itemIdentifier: .sectionTitle)
-        item.view = titleLabel
-        return item
+        nil
     }
 }
 
-private extension NSToolbarItem.Identifier {
-    static let sectionTitle = NSToolbarItem.Identifier("sectionTitle")
-}

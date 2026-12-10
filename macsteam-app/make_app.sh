@@ -1,10 +1,10 @@
 #!/bin/bash
-# Build MacsteamApp and package it into macSteam Config.app, ad-hoc signed.
+# Build MacsteamApp and package it into macSteam+.app, ad-hoc signed.
 set -euo pipefail
 
 cd "$(dirname "$0")"
 
-APP="macSteam Config.app"
+APP="macSteam+.app"
 BIN_NAME="MacsteamApp"
 BUNDLE_ID="com.macsteam.app"
 ICON_SRC="AppIcon.icns"
@@ -21,7 +21,12 @@ if [ -z "$MS_VERSION" ] || [ -z "$MS_BUILD" ]; then
     exit 1
 fi
 
-swift build -c release
+# Record the real SDK version in the binary. SwiftPM otherwise stamps the
+# deployment target (13.0) as the SDK, and AppKit then runs the app in
+# compatibility mode: no Liquid Glass, opaque title bars, hard dividers.
+SDK_VERSION=$(xcrun --show-sdk-version)
+swift build -c release \
+    -Xlinker -platform_version -Xlinker macos -Xlinker 13.0 -Xlinker "$SDK_VERSION"
 
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS"
@@ -53,8 +58,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>CFBundleName</key>            <string>macSteam Config</string>
-    <key>CFBundleDisplayName</key>     <string>macSteam Config</string>
+    <key>CFBundleName</key>            <string>macSteam+</string>
+    <key>CFBundleDisplayName</key>     <string>macSteam+</string>
     <key>CFBundleIdentifier</key>      <string>$BUNDLE_ID</string>
     <key>CFBundleExecutable</key>      <string>$BIN_NAME</string>
     <key>CFBundleIconFile</key>        <string>AppIcon</string>
