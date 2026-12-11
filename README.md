@@ -17,6 +17,17 @@ Think SteamTools, OpenSteamTool or SLSsteam, but made for macOS. macSteam+ (`mac
 - **Play from one place.** Your games appear in a grid with their artwork. Press **Play** and Steam opens and launches the game.
 - **Stays out of your way.** Steam keeps working the way it always has. Downloads, updates and your library all happen in Steam.
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/import.png" alt="Import Apps: search, drop files, and browse Trending games" width="49%">
+  <img src="docs/screenshots/game.png" alt="A game's page with artwork, details, tags and screenshots" width="49%">
+</p>
+<p align="center">
+  <img src="docs/screenshots/apps.png" alt="Apps: your unlocked games with install status" width="49%">
+  <img src="docs/screenshots/setup.png" alt="Steam Setup: status, install and maintenance" width="49%">
+</p>
+
 ## What you need
 
 - A Mac with Apple Silicon (M1 or later)
