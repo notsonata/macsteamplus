@@ -93,6 +93,10 @@ final class ImportViewController: NSViewController {
     // page is on screen). Off after a failed relaunch, when Steam is meant to be closed.
     private var hideBannerWhenSteamStops = true
     private var steamWatch: Task<Void, Never>?
+    // Third-party DRM per app ID, looked up from the store for the games in review.
+    private var drmByAppID: [Int: ExternalDRM] = [:]
+    private var drmChecked = Set<Int>()
+    private var drmTask: Task<Void, Never>?
     private let restartResultClear = DelayedAction()
     var steamWatchInterval: TimeInterval = 2
     /// How long "Steam restarted." stays before the banner goes away.
@@ -500,6 +504,7 @@ final class ImportViewController: NSViewController {
         refreshActionBar()
         setState(items.isEmpty ? .empty : .review)
         resolveArt(for: plans)
+        loadReviewDRM()
         // The review card is at the top of the page: show it, whatever the user was
         // looking at below (a dropped file, a fetched ZIP).
         if !plans.isEmpty { scrollToTop() }
@@ -534,6 +539,37 @@ final class ImportViewController: NSViewController {
                     as? GameReviewCell else { continue }
             apply(cell)
         }
+    }
+
+    /// Looks up third-party DRM for the importable games in review (at most 20, to
+    /// stay within Steam's rate limit) and badges their rows. Informs only: a failed
+    /// lookup shows nothing and never blocks the import.
+    private func loadReviewDRM() {
+        drmTask?.cancel()
+        var seen = Set<Int>()
+        let ids = items.filter { $0.isImportable }.compactMap(\.mainAppID)
+            .filter { $0 > 0 && !drmChecked.contains($0) && seen.insert($0).inserted }
+            .prefix(20)
+        guard !ids.isEmpty else { drmTask = nil; return }
+        drmTask = Task { [weak self, ids = Array(ids)] in
+            for appID in ids {
+                guard !Task.isCancelled else { return }
+                let drm = await SteamStoreClient.shared.drm(appID: appID)
+                guard let self, !Task.isCancelled else { return }
+                self.drmChecked.insert(appID)
+                if let drm {
+                    self.drmByAppID[appID] = drm
+                    self.applyToRows(appID: appID) { $0.setDRM(drm) }
+                }
+            }
+        }
+    }
+
+    private func resetReviewDRM() {
+        drmTask?.cancel()
+        drmTask = nil
+        drmByAppID = [:]
+        drmChecked = []
     }
 
     private func repushCachedArt() {
@@ -739,6 +775,7 @@ final class ImportViewController: NSViewController {
         batchGeneration += 1
         for item in items { ZipImporter.cleanup(item.extractDir) }
         items.removeAll()
+        resetReviewDRM()
         reviewUndoManager.removeAllActions()
         reloadReview()
         refreshActionBar()
@@ -787,6 +824,7 @@ final class ImportViewController: NSViewController {
                     self.batchGeneration += 1
                     for item in self.items { ZipImporter.cleanup(item.extractDir) }
                     self.items.removeAll()
+                    self.resetReviewDRM()
                     self.reviewUndoManager.removeAllActions()
                     self.reloadReview()
                     self.refreshActionBar()
@@ -879,7 +917,8 @@ extension ImportViewController: NSTableViewDataSource, NSTableViewDelegate {
             summary: item.summary,
             importable: item.isImportable,
             cachedName: cachedName,
-            cachedImage: cachedImage)
+            cachedImage: cachedImage,
+            drm: item.mainAppID.flatMap { drmByAppID[$0] })
         let planID = item.planID
         cell.onRemove = { [weak self] in self?.removeItem(withPlanID: planID) }
         return cell

@@ -21,9 +21,10 @@ final class GamePreviewView: NSView {
     private let publisherValue = NSTextField(labelWithString: "")
     private let releaseKey = NSTextField(labelWithString: "Release Date")
     private let releaseValue = NSTextField(labelWithString: "")
-    private let badges = NSStackView()
+    private let badges = FlowLayoutView()
     private let appIDLabel = NSTextField(labelWithString: "")
     private let pills = FlowLayoutView()
+    private let drmNotice = DRMNoticeView()
     private var top: NSStackView!
     private static let stackBelow: CGFloat = 600
 
@@ -34,6 +35,9 @@ final class GamePreviewView: NSView {
     private let shotsCaption = NSTextField(labelWithString: "Screenshots")
     private let shotsGrid = AdaptiveGridView()
     private var showMoreButton: NSButton!
+
+    /// Called when the store details arrive, after the preview has painted them.
+    var onDetailsLoaded: ((StoreAppDetails) -> Void)?
 
     private(set) var appID: Int?
     private var details: StoreAppDetails?
@@ -128,9 +132,9 @@ final class GamePreviewView: NSView {
         appIDLabel.textColor = Colors.quiet
         appIDLabel.setAccessibilityLabel("")
 
-        badges.orientation = .horizontal
-        badges.alignment = .centerY
-        badges.spacing = 6
+        badges.hSpacing = 6
+        badges.vSpacing = 6
+        badges.centerItemsVertically = true
 
         let info = NSStackView(views: [titleRow, credits, badges])
         info.orientation = .vertical
@@ -139,9 +143,7 @@ final class GamePreviewView: NSView {
         info.setCustomSpacing(12, after: credits)
         titleRow.widthAnchor.constraint(equalTo: info.widthAnchor).isActive = true
         credits.widthAnchor.constraint(lessThanOrEqualTo: info.widthAnchor).isActive = true
-        let badgesFit = badges.widthAnchor.constraint(lessThanOrEqualTo: info.widthAnchor)
-        badgesFit.priority = .defaultHigh
-        badgesFit.isActive = true
+        badges.widthAnchor.constraint(equalTo: info.widthAnchor).isActive = true
         appIDLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
         info.setHuggingPriority(.init(1), for: .horizontal)
@@ -180,7 +182,7 @@ final class GamePreviewView: NSView {
         showMoreButton = makeButton(title: "Show More", target: self, action: #selector(showMoreShots))
         showMoreButton.controlSize = .small
 
-        let stack = NSStackView(views: [top, pills, descriptionLabel, aboutLabel, readMoreButton,
+        let stack = NSStackView(views: [top, drmNotice, pills, descriptionLabel, aboutLabel, readMoreButton,
                                         shotsCaption, shotsGrid, showMoreButton])
         stack.orientation = .vertical
         stack.alignment = .leading
@@ -200,6 +202,7 @@ final class GamePreviewView: NSView {
             stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -I),
             stack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -I),
             top.widthAnchor.constraint(equalTo: stack.widthAnchor),
+            drmNotice.widthAnchor.constraint(equalTo: stack.widthAnchor),
             pills.widthAnchor.constraint(equalTo: stack.widthAnchor),
             descriptionLabel.widthAnchor.constraint(equalTo: stack.widthAnchor),
             aboutLabel.widthAnchor.constraint(equalTo: stack.widthAnchor),
@@ -269,7 +272,8 @@ final class GamePreviewView: NSView {
         let shownName = fallbackName == String(appID) ? "Steam app \(appID)" : fallbackName
         nameLabel.stringValue = shownName
         credits.isHidden = true
-        setBadges(price: nil, metacritic: nil, appID: appID)
+        drmNotice.apply(nil)
+        setBadges(price: nil, metacritic: nil, drm: nil, appID: appID)
         pills.setItems([])
         pills.isHidden = true
         descriptionLabel.stringValue = ""
@@ -323,7 +327,7 @@ final class GamePreviewView: NSView {
         spinner.isHidden = true
     }
 
-    private func apply(_ details: StoreAppDetails) {
+    func apply(_ details: StoreAppDetails) {
         loadTask = nil
         stopSpinner()
         self.details = details
@@ -342,7 +346,8 @@ final class GamePreviewView: NSView {
         }
         credits.isHidden = developers.isEmpty && publishers.isEmpty && credits.row(at: 2).isHidden
 
-        setBadges(price: details.price, metacritic: details.metacritic, appID: details.appID)
+        setBadges(price: details.price, metacritic: details.metacritic, drm: details.drm, appID: details.appID)
+        drmNotice.apply(details.drm)
         updatePills()
 
         descriptionLabel.textColor = .labelColor
@@ -367,7 +372,16 @@ final class GamePreviewView: NSView {
             }
         }
         setScreenshots(details.screenshots)
+        onDetailsLoaded?(details)
     }
+
+    // Read-only state for tests.
+    var isDRMNoticeVisible: Bool { !drmNotice.isHidden }
+    var drmNoticeAccessibilityLabel: String? { drmNotice.isHidden ? nil : drmNotice.accessibilityLabel() }
+    var badgeAccessibilityLabels: [String] {
+        badges.subviews.compactMap { $0.accessibilityLabel() }
+    }
+    var badgeViews: [NSView] { badges.subviews }
 
     private func setCredit(row: Int, _ value: String) {
         let field = [developerValue, publisherValue, releaseValue][row]
@@ -376,30 +390,27 @@ final class GamePreviewView: NSView {
         credits.row(at: row).isHidden = value.isEmpty
     }
 
-    private func setBadges(price: StorePrice?, metacritic: Int?, appID: Int) {
-        for view in badges.arrangedSubviews {
-            badges.removeArrangedSubview(view)
-            view.removeFromSuperview()
-        }
+    private func setBadges(price: StorePrice?, metacritic: Int?, drm: ExternalDRM?, appID: Int) {
+        var items: [NSView] = []
         if let price {
             if price.discountPercent > 0 {
                 let off = PillView("−\(price.discountPercent)%", tone: .positive,
                                    font: .systemFont(ofSize: 12, weight: .bold), hPad: 7, vPad: 3)
                 off.setAccessibilityLabel("\(price.discountPercent) percent off")
-                badges.addArrangedSubview(off)
+                items.append(off)
                 if let initial = price.initial {
                     let was = NSTextField(labelWithAttributedString: NSAttributedString(string: initial, attributes: [
                         .font: NSFont.systemFont(ofSize: 12), .foregroundColor: Colors.secondaryText,
                         .strikethroughStyle: NSUnderlineStyle.single.rawValue,
                     ]))
                     was.setAccessibilityLabel("was \(initial)")
-                    badges.addArrangedSubview(was)
+                    items.append(was)
                 }
             }
             let final = PillView(price.final, tone: .accent,
                                  font: .systemFont(ofSize: 12, weight: .semibold), hPad: 8, vPad: 3)
             final.setAccessibilityLabel("Price \(price.final)")
-            badges.addArrangedSubview(final)
+            items.append(final)
         }
         if let metacritic {
             let fill: NSColor = metacritic >= 75 ? .systemGreen : metacritic >= 50 ? .systemYellow : .systemRed
@@ -407,12 +418,13 @@ final class GamePreviewView: NSView {
             let score = PillView("Metacritic \(metacritic)", tone: .custom(fill.withAlphaComponent(0.9), text: text),
                                  font: .systemFont(ofSize: 12, weight: .semibold), hPad: 8, vPad: 3)
             score.setAccessibilityLabel("Metacritic score \(metacritic)")
-            badges.addArrangedSubview(score)
+            items.append(score)
         }
+        if let drm { items.append(makeDRMPill(drm)) }
         appIDLabel.stringValue = "App \(appID)"
         appIDLabel.setAccessibilityLabel("App ID \(appID)")
-        badges.addArrangedSubview(appIDLabel)
-        if badges.arrangedSubviews.count > 1 { badges.setCustomSpacing(10, after: badges.arrangedSubviews[badges.arrangedSubviews.count - 2]) }
+        items.append(appIDLabel)
+        badges.setItems(items)
     }
 
     // Genres first (tinted), then the user tags not already named as a genre.

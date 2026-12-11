@@ -36,6 +36,8 @@ actor SteamStoreClient {
     private static let detailsTTL: TimeInterval = 30 * 60
     private static let trendingTTL: TimeInterval = 5 * 60
     private var detailsCache: [Int: (details: StoreAppDetails, fetchedAt: Date)] = [:]
+    private var drmCache: [Int: (drm: ExternalDRM?, fetchedAt: Date)] = [:]
+    private var inFlightDRM: [Int: Task<ExternalDRM?, Never>] = [:]
 
     private let session: URLSession
     private let artworkDir: URL
@@ -165,8 +167,58 @@ actor SteamStoreClient {
         guard let details = StoreParsing.appDetails(data, appID: appID) else {
             throw StoreError.noStorePage
         }
-        detailsCache[appID] = (details, Date())
+        let now = Date()
+        detailsCache[appID] = (details, now)
+        drmCache[appID] = (details.drm, now)
         return details
+    }
+
+    /// The third-party DRM already fetched for `appID` and still fresh, else nil.
+    /// Nil also means "none declared"; use `drm(appID:)` to look it up.
+    func cachedDRM(appID: Int) -> ExternalDRM? {
+        let now = Date()
+        if let hit = detailsCache[appID], now.timeIntervalSince(hit.fetchedAt) < Self.detailsTTL {
+            return hit.details.drm
+        }
+        if let hit = drmCache[appID], now.timeIntervalSince(hit.fetchedAt) < Self.detailsTTL {
+            return hit.drm
+        }
+        return nil
+    }
+
+    /// The app's declared third-party DRM, from an appdetails request filtered to
+    /// basic and DRM fields. Only a successful lookup is cached, so a failure is
+    /// retried next time. Concurrent lookups for the same app ID share one request.
+    func drm(appID: Int) async -> ExternalDRM? {
+        let now = Date()
+        if let hit = detailsCache[appID], now.timeIntervalSince(hit.fetchedAt) < Self.detailsTTL {
+            return hit.details.drm
+        }
+        if let hit = drmCache[appID], now.timeIntervalSince(hit.fetchedAt) < Self.detailsTTL {
+            return hit.drm
+        }
+        if let existing = inFlightDRM[appID] {
+            return await existing.value
+        }
+        let task = Task<ExternalDRM?, Never> { [self] in
+            var comps = URLComponents(string: "https://store.steampowered.com/api/appdetails")!
+            comps.queryItems = [URLQueryItem(name: "appids", value: String(appID)),
+                                URLQueryItem(name: "cc", value: "US"),
+                                URLQueryItem(name: "l", value: "english"),
+                                URLQueryItem(name: "filters", value: "basic,drm_notice,ext_user_account_notice")]
+            guard let data = try? await self.fetchJSON(comps.url!),
+                  case .found(let drm) = StoreParsing.drmOnly(data, appID: appID) else { return nil }
+            self.storeDRMCache(appID: appID, drm: drm)
+            return drm
+        }
+        inFlightDRM[appID] = task
+        let result = await task.value
+        inFlightDRM[appID] = nil
+        return result
+    }
+
+    private func storeDRMCache(appID: Int, drm: ExternalDRM?) {
+        drmCache[appID] = (drm, Date())
     }
 
     // MARK: - Tags
