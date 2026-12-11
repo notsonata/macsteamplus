@@ -27,10 +27,8 @@ final class SidebarViewController: NSViewController {
         .leaf(title: "Windows Tools", symbol: "hammer",
               item: .windowsTools),
         .group("macSteam+"),
-        .leaf(title: "Install", symbol: "shield.lefthalf.filled",
-              item: .install),
-        .leaf(title: "Repair Steam", symbol: "wrench.and.screwdriver",
-              item: .repair),
+        .leaf(title: "Steam Setup", symbol: "shield.lefthalf.filled",
+              item: .steamSetup),
         .leaf(title: "Settings", symbol: ConfigViewController.Section.settings.symbol,
               item: .config(.settings)),
     ]

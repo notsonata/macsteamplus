@@ -1,8 +1,10 @@
 // Relaunch persistence
 #include "hooks.h"
+#include "relaunch_env.h"
 #include "../util/log.h"
 
 #include <spawn.h>
+#include <stdio.h>
 #include <string.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -23,6 +25,8 @@ static fn_execve       orig_execve       = NULL;
 static fn_posix_spawn  orig_posix_spawn  = NULL;
 
 #define SX_LAUNCHER_APP    "/Applications/macSteam.app"
+#define SX_INSERT_LIBRARY  "/Applications/Steam.app/Contents/MacOS/macsteam.dylib"
+#define SX_INSERT_PREFIX   "DYLD_INSERT_LIBRARIES="
 
 static int is_open_restart(char *const argv[]) {
     if (!argv || !argv[0] || !argv[1] || !argv[2] || argv[3])
@@ -56,7 +60,8 @@ static int target_keeps_insert(const char *path) {
     return strcmp(base, "steam_osx") == 0;
 }
 
-static char **strip_dyld_insert(char *const envp[]) {
+static char **strip_our_dyld_insert(char *const envp[], char **owned_entry) {
+    *owned_entry = NULL;
     if (!envp) return NULL;
 
     int count = 0;
@@ -67,9 +72,29 @@ static char **strip_dyld_insert(char *const envp[]) {
     if (!clean) return NULL;
 
     int j = 0;
+    int processed_insert = 0;
     for (int i = 0; envp[i]; i++) {
-        if (strncmp(envp[i], "DYLD_INSERT_LIBRARIES=", 22) != 0)
+        if (processed_insert || strncmp(envp[i], SX_INSERT_PREFIX, sizeof(SX_INSERT_PREFIX) - 1) != 0) {
             clean[j++] = envp[i];
+            continue;
+        }
+        processed_insert = 1;
+        const char *value = envp[i] + sizeof(SX_INSERT_PREFIX) - 1;
+        char *filtered = sx_insert_without_library(value, SX_INSERT_LIBRARY);
+        if (!filtered) { free(clean); return NULL; }
+        if (strcmp(filtered, value) == 0) {
+            free(filtered);
+            clean[j++] = envp[i];
+        } else if (filtered[0]) {
+            size_t size = sizeof(SX_INSERT_PREFIX) + strlen(filtered);
+            *owned_entry = malloc(size);
+            if (!*owned_entry) { free(filtered); free(clean); return NULL; }
+            snprintf(*owned_entry, size, SX_INSERT_PREFIX "%s", filtered);
+            clean[j++] = *owned_entry;
+            free(filtered);
+        } else {
+            free(filtered);
+        }
     }
     clean[j] = NULL;
     return clean;
@@ -147,9 +172,11 @@ static int hook_execve(const char *path, char *const argv[], char *const envp[])
         free_rewrite(nv);
         return rc;
     }
-    char **clean_env = target_keeps_insert(path) ? NULL : strip_dyld_insert(envp);
+    char *owned_entry = NULL;
+    char **clean_env = target_keeps_insert(path) ? NULL : strip_our_dyld_insert(envp, &owned_entry);
     int rc = orig_execve(path, argv,
                          clean_env ? (char *const *)clean_env : envp);
+    free(owned_entry);
     free(clean_env);
     return rc;
 }
@@ -165,9 +192,11 @@ static int hook_posix_spawn(pid_t *pid, const char *path,
         free_rewrite(nv);
         return rc;
     }
-    char **clean_env = target_keeps_insert(path) ? NULL : strip_dyld_insert(envp);
+    char *owned_entry = NULL;
+    char **clean_env = target_keeps_insert(path) ? NULL : strip_our_dyld_insert(envp, &owned_entry);
     int rc = orig_posix_spawn(pid, path, fa, attr, argv,
                               clean_env ? (char *const *)clean_env : envp);
+    free(owned_entry);
     free(clean_env);
     return rc;
 }

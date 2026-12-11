@@ -8,13 +8,11 @@ final class MainViewController: NSSplitViewController {
     private var detailContainerVC: NSViewController!
     private var importVC: ImportViewController!
     private var configVC: ConfigViewController!
-    private var installVC: InstallViewController!
-    private var repairVC: RepairViewController!
+    private var steamSetupVC: SteamSetupViewController!
     private var windowsToolsVC: WindowsToolsViewController!
 
     enum Item: Equatable {
-        case install
-        case repair
+        case steamSetup
         case importZip
         case windowsTools
         case config(ConfigViewController.Section)
@@ -32,15 +30,16 @@ final class MainViewController: NSSplitViewController {
         importVC = ImportViewController(store: store, onConfigChanged: { [weak self] in
             self?.configVC.reloadFromStore()
         })
+        importVC.onShowInApps = { [weak self] in self?.sidebarVC.select(.config(.apps)) }
         configVC = ConfigViewController(store: store)
-        installVC = InstallViewController()
-        repairVC = RepairViewController()
+        // The Play alert on the Apps page can send the user to Steam Setup.
+        configVC.onOpenSteamSetup = { [weak self] in self?.sidebarVC.select(.steamSetup) }
+        steamSetupVC = SteamSetupViewController()
         windowsToolsVC = WindowsToolsViewController()
 
         detailContainerVC = NSViewController()
         detailContainerVC.view = NSView()
-        detailContainerVC.addChild(installVC)
-        detailContainerVC.addChild(repairVC)
+        detailContainerVC.addChild(steamSetupVC)
         detailContainerVC.addChild(importVC)
         detailContainerVC.addChild(configVC)
         detailContainerVC.addChild(windowsToolsVC)
@@ -76,12 +75,9 @@ final class MainViewController: NSSplitViewController {
         let child: NSViewController
         let title: String
         switch item {
-        case .install:
-            child = installVC
-            title = "Install"
-        case .repair:
-            child = repairVC
-            title = "Repair Steam"
+        case .steamSetup:
+            child = steamSetupVC
+            title = "Steam Setup"
         case .importZip:
             child = importVC
             title = "Import Apps"

@@ -73,15 +73,35 @@ enum LuaToolsClient {
         guard response.statusCode == 200 else {
             throw ClientError.http(response.statusCode, sourceName)
         }
-        let handle = try FileHandle(forReadingFrom: temporary)
-        defer { try? handle.close() }
-        guard try handle.read(upToCount: 4)?.starts(with: [0x50, 0x4B]) == true else {
-            throw ClientError.notZip(sourceName)
-        }
+        // Some sources send a bare .lua instead of a ZIP, so sniff the bytes rather
+        // than assume (LuaTools' own client does the same). The extension picks
+        // the importer path: .zip is unpacked, .lua is read directly.
+        let fileExtension = try manifestExtension(of: temporary, sourceName: sourceName)
         let file = FileManager.default.temporaryDirectory
-            .appendingPathComponent("macsteam-luatools-\(UUID().uuidString).zip")
+            .appendingPathComponent("macsteam-luatools-\(UUID().uuidString).\(fileExtension)")
         try FileManager.default.moveItem(at: temporary, to: file)
         return file
+    }
+
+    /// "zip" for a ZIP archive, "lua" for a bare manifest script. Anything else
+    /// (an HTML page, a JSON error) is rejected with the server's message if it has one.
+    static func manifestExtension(of file: URL, sourceName: String) throws -> String {
+        let handle = try FileHandle(forReadingFrom: file)
+        defer { try? handle.close() }
+        let head = try handle.read(upToCount: 64 * 1024) ?? Data()
+        if head.starts(with: [0x50, 0x4B]) { return "zip" }
+
+        let text = String(decoding: head, as: UTF8.self)
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.range(of: #"addappid\s*\("#, options: [.regularExpression, .caseInsensitive]) != nil {
+            return "lua"
+        }
+        if trimmed.hasPrefix("{"),
+           let json = try? JSONSerialization.jsonObject(with: Data(trimmed.utf8)) as? [String: Any],
+           let message = (json["error"] ?? json["message"]) as? String, !message.isEmpty {
+            throw ClientError.server(message, sourceName)
+        }
+        throw ClientError.notManifest(sourceName)
     }
 
     private static func get(_ request: URLRequest) async throws -> Data {
@@ -102,13 +122,15 @@ enum LuaToolsClient {
     enum ClientError: LocalizedError {
         case badResponse
         case http(Int, String)
-        case notZip(String)
+        case notManifest(String)
+        case server(String, String)
 
         var errorDescription: String? {
             switch self {
             case .badResponse: "Invalid server response."
             case .http(let code, let source): "\(source) returned HTTP \(code)."
-            case .notZip(let source): "\(source) did not return a ZIP file."
+            case .notManifest(let source): "\(source) did not return a ZIP or .lua manifest."
+            case .server(let message, let source): "\(source): \(message)"
             }
         }
     }

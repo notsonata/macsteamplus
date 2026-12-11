@@ -61,7 +61,8 @@ fi
 
 # --- build -----------------------------------------------------------------
 make rebuild
-(cd macsteam-app && bash make_app.sh)
+# Releases stay ad hoc even on a machine with the local signing identity.
+(cd macsteam-app && MACSTEAM_ADHOC=1 bash make_app.sh)
 
 APP="macsteam-app/macSteam+.app"
 PLIST="$APP/Contents/Info.plist"

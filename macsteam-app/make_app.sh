@@ -99,7 +99,17 @@ echo "APPL????" > "$APP/Contents/PkgInfo"
 
 touch "$APP"
 
-codesign -fs - "$APP"
+# Local builds use the stable identity from scripts/setup-local-signing.sh when it
+# exists, so macOS keeps Keychain and removable-volume permissions across rebuilds.
+# Releases (MACSTEAM_ADHOC=1) and machines without it are signed ad hoc.
+SIGN_DIR="$HOME/Library/Application Support/macSteam-dev"
+SIGN_KEYCHAIN="$SIGN_DIR/signing.keychain-db"
+if [ "${MACSTEAM_ADHOC:-0}" != "1" ] && [ -f "$SIGN_KEYCHAIN" ] && [ -f "$SIGN_DIR/signing.pass" ]; then
+    security unlock-keychain -p "$(cat "$SIGN_DIR/signing.pass")" "$SIGN_KEYCHAIN"
+    codesign -f --keychain "$SIGN_KEYCHAIN" -s "macSteam+ Local Signing" "$APP"
+else
+    codesign -fs - "$APP"
+fi
 
 echo "Built $APP"
 codesign -dv "$APP" 2>&1 | head -3 || true

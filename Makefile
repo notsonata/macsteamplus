@@ -104,6 +104,13 @@ AOB_PROBE_BIN := $(OUT_DIR)/tests/aob_probe
 ANCHOR_PROBE_SRC := tests/anchor_probe.c
 ANCHOR_PROBE_BIN := $(OUT_DIR)/tests/anchor_probe
 
+# tracked probe (the tests/ directory is gitignored)
+LICENSE_PROBE_SRC := probes/license_merge_probe.c
+LICENSE_PROBE_BIN := $(OUT_DIR)/probes/license_merge_probe
+
+RELAUNCH_ENV_PROBE_SRC := probes/relaunch_env_probe.c
+RELAUNCH_ENV_PROBE_BIN := $(OUT_DIR)/probes/relaunch_env_probe
+
 probe:
 	@if [ -f "$(PROBE_SRC)" ]; then $(MAKE) $(PROBE_BIN); \
 	 else echo "==> No local tests, skipping probe."; fi
@@ -128,15 +135,34 @@ $(ANCHOR_PROBE_BIN): $(ANCHOR_PROBE_SRC) src/resolver/anchor.c src/core/macho.c 
 	$(CC) -std=c17 -Wall -Wextra -Isrc -o $@ $(ANCHOR_PROBE_SRC) src/util/log.c src/util/file.c
 	@echo "==> Built probe: $@"
 
+$(LICENSE_PROBE_BIN): $(LICENSE_PROBE_SRC) src/feats/license_merge.h
+	@mkdir -p $(dir $@)
+	$(CC) -std=c17 -Wall -Wextra -Isrc -o $@ $(LICENSE_PROBE_SRC)
+	@echo "==> Built probe: $@"
+
+$(RELAUNCH_ENV_PROBE_BIN): $(RELAUNCH_ENV_PROBE_SRC) src/hooks/relaunch_env.h
+	@mkdir -p $(dir $@)
+	$(CC) -std=c17 -Wall -Wextra -Isrc -o $@ $(RELAUNCH_ENV_PROBE_SRC)
+	@echo "==> Built probe: $@"
+
+# The tests/ probes are gitignored and may be absent; run whichever exist.
 test:
 	@if [ ! -d macsteam-app/Tests ]; then echo "==> No local tests, skipping."; exit 0; fi; \
-	 $(MAKE) $(PROBE_BIN) $(STATS_PROBE_BIN) $(AOB_PROBE_BIN) $(ANCHOR_PROBE_BIN); \
-	 echo "==> Running C stats-resolver probe..."; \
-	 $(STATS_PROBE_BIN); \
-	 echo "==> Running C aob-scanner probe..."; \
-	 $(AOB_PROBE_BIN); \
-	 echo "==> Running C anchor-resolver probe..."; \
-	 MACSTEAM_SCRATCH="$(OUT_DIR)/tests" $(ANCHOR_PROBE_BIN); \
+	 set -e; \
+	 $(MAKE) $(LICENSE_PROBE_BIN); \
+	 echo "==> Running C license-merge probe..."; \
+	 $(LICENSE_PROBE_BIN); \
+	 $(MAKE) $(RELAUNCH_ENV_PROBE_BIN); \
+	 echo "==> Running C relaunch-environment probe..."; \
+	 $(RELAUNCH_ENV_PROBE_BIN); \
+	 if [ -f "$(PROBE_SRC)" ]; then $(MAKE) $(PROBE_BIN); fi; \
+	 if [ -f "$(STATS_PROBE_SRC)" ]; then $(MAKE) $(STATS_PROBE_BIN); \
+	   echo "==> Running C stats-resolver probe..."; $(STATS_PROBE_BIN); fi; \
+	 if [ -f "$(AOB_PROBE_SRC)" ]; then $(MAKE) $(AOB_PROBE_BIN); \
+	   echo "==> Running C aob-scanner probe..."; $(AOB_PROBE_BIN); fi; \
+	 if [ -f "$(ANCHOR_PROBE_SRC)" ]; then $(MAKE) $(ANCHOR_PROBE_BIN); \
+	   echo "==> Running C anchor-resolver probe..."; \
+	   MACSTEAM_SCRATCH="$(OUT_DIR)/tests" $(ANCHOR_PROBE_BIN); fi; \
 	 echo "==> Running macsteam-app tests..."; \
 	 cd macsteam-app && \
 	   MACSTEAM_PROBE="$(CURDIR)/$(PROBE_BIN)" \
@@ -150,7 +176,7 @@ $(DOBBY_STAMP): dobby
 	@test -f "$@"
 
 dobby:
-	@if [ ! -d vendor/dobby/.git ]; then \
+	@if [ ! -e vendor/dobby/.git ]; then \
 		echo "==> Cloning Dobby..."; \
 		git clone https://github.com/jmpews/Dobby.git vendor/dobby; \
 	fi
