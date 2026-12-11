@@ -60,13 +60,15 @@ Open **Apps** in the sidebar. Hover over a game and press **▶ Play**. If Steam
 
 ## Using macSteam+ with NotProton
 
-1. Install [NotProton](https://github.com/NotProtonNot/NotProton) into Steam and set up its supported CrossOver runner. Both tools must support the same Steam client build.
-2. In macSteam+, open **Steam Setup** and click **Install** (or **Reinstall**). macSteam+ keeps NotProton's dylib in Steam's launch setting.
-3. Check the **NotProton compatibility** row. **Installed** means Steam is set to load `notproton.dylib` and the compatibility tool and runner are present. **Needs repair** names a missing piece; use NotProton's repair or reinstall flow, then reinstall macSteam+ if necessary. This is an installation check, so confirm a Windows game launches in Steam too.
+Want to play a Windows game on your Mac? [NotProton](https://github.com/NotProtonNot/NotProton) lets Steam run it through CrossOver. macSteam+ adds the game to your library; NotProton handles launching it.
 
-If macSteam+ was installed first, use **Steam Setup → Uninstall**, install NotProton, then install macSteam+ again. NotProton's installer may reject a Steam bundle modified by another injector. Avoid pinning or downgrading Steam without checking NotProton's supported versions. Steam's `LSEnvironment` → `DYLD_INSERT_LIBRARIES` setting should list both `notproton.dylib` and `macsteam.dylib`.
+1. Set up NotProton and its supported CrossOver runner first. Follow NotProton's instructions to choose its compatibility tool in Steam.
+2. In macSteam+, open **Steam Setup** and click **Install** (or **Reinstall**).
+3. Check that the **NotProton compatibility** row shows it as installed. Add the game in **Import Apps**, then install and play it in Steam.
 
-**Steam Setup → Repair** and **Uninstall** replace the Steam app bundle with a clean copy. That also removes NotProton's injected library from Steam; reinstall NotProton before reinstalling macSteam+ afterward.
+Already installed macSteam+ first? In **Steam Setup**, click **Uninstall**. Set up NotProton, then install macSteam+ again. **Repair** and **Uninstall** also remove NotProton from Steam, so repeat that order afterward.
+
+If the row says **Needs repair**, use NotProton's repair or reinstall option. The row checks the setup; launch a Windows game to confirm it works. Both tools need to support your Steam version.
 
 ## Good to know
 
@@ -115,15 +117,15 @@ No. Only Apple Silicon (arm64).
 
 ## What's new in 1.1.0-plus
 
-- **Import Apps, redesigned.** One page for searching, browsing Trending (Top Sellers, Most Played, New Releases, Specials) and dropping `.lua` or `.zip` files. Each game opens in place with store art, tags, price and Metacritic badges, the full description and a screenshot viewer.
-- **LuaTools sign-in.** Sign in with Discord or a `/login` code instead of pasting a token. The session is stored in the Keychain and renewed automatically. A fetch that returns a bare `.lua` instead of a ZIP now imports too.
-- **In Library badges.** Games you already have, or have waiting in the review list, are marked, so you don't fetch them twice by accident.
-- **Restart Steam banner.** After an import, macSteam+ offers to restart Steam cleanly so the new games appear.
-- **Apps page with Play.** Your unlocked games in a card grid with install state, including games on external drives. **Play** launches a game through Steam, starting Steam if needed.
-- **Steam Setup.** Install and Repair are one page with a status card, an activity log and maintenance actions.
-- **Licences survive reconnects.** Imported games stay owned when Steam reconnects mid-session. The injection package (20200) is always kept in the config.
-- **NotProton coexistence.** See the Features list above.
-- **Look and feel.** Liquid Glass buttons, soft cards, a larger default window, and Settings laid out like Steam Setup.
+- **Find and add games without leaving the app.** Search Steam by name or app ID, or browse Trending: Top Sellers, Most Played, New Releases and Specials. Every game has its own page with artwork, details, tags, price, Metacritic score, the full description and screenshots. Add it with **Fetch** under **Get This Game**.
+- **LuaTools built in.** Fetch from LuaTools' free sources, or sign in with Discord (or a `/login` code) for more. You stay signed in between launches.
+- **No accidental duplicates.** Games already in your library show **In Library**, and games waiting to be imported show **In Review**.
+- **Restart Steam in one click.** After you import, a banner offers to restart Steam so your new games show up.
+- **A new Apps page.** Your games in a grid with their artwork and whether they're installed, including games on external drives. Press **Play** to launch a game or **Install** to download it, and open a game to manage its DLC.
+- **Steam Setup.** Installing, updating and repairing now live on one page that shows at a glance whether everything is working.
+- **More reliable unlocks.** Games you've added stay unlocked if Steam reconnects while it's running.
+- **Works with NotProton.** See "Using macSteam+ with NotProton" above.
+- **A fresh look.** Liquid Glass buttons, softer cards, a larger window and a redesigned Settings page.
 
 See [CHANGELOG.md](CHANGELOG.md) for every release.
 
