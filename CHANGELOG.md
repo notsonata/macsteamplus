@@ -4,15 +4,15 @@ Release notes for each macSteam+ version. Lines starting with "- " become the bu
 
 ## 1.1.0-plus
 
-- Import Apps redesigned: search, Trending (Top Sellers, Most Played, New Releases, Specials) and file drop on one page, with an in-place game preview (art, tags, price, Metacritic, full description, screenshot viewer).
-- LuaTools sign-in with Discord or a /login code, stored in the Keychain and renewed automatically. Fetches that return a bare .lua now import too.
-- "In Library" and "In Review" badges, so you don't fetch a game twice by accident.
-- After an import, a banner offers to restart Steam cleanly so the new games show up.
-- Apps page: a card grid with install state (external drives included) and a Play button that launches the game through Steam.
-- Steam Setup: Install and Repair combined into one page with a status card, an activity log and maintenance actions.
-- Imported games stay owned when Steam reconnects mid-session.
-- NotProton coexistence (see the README).
-- Liquid Glass buttons, soft cards, a larger default window and a cleaner Settings page.
+- Find and add games inside the app: search Steam or browse Trending (Top Sellers, Most Played, New Releases, Specials), with a page for every game showing artwork, details, tags, price, Metacritic score and screenshots.
+- LuaTools built in: fetch from its free sources, or sign in with Discord or a /login code for more. You stay signed in.
+- "In Library" and "In Review" badges, so you don't add a game twice.
+- After an import, a banner offers to restart Steam so your new games show up.
+- New Apps page: a grid of your games with install status (external drives included), Play and Install buttons, and DLC management.
+- Steam Setup: installing, updating and repairing on one page, with status at a glance.
+- Games you've added stay unlocked if Steam reconnects while it's running.
+- Works with NotProton (see the README).
+- Fresh look: Liquid Glass buttons, softer cards, a larger window and a redesigned Settings page.
 
 ## 1.0.0-plus
 

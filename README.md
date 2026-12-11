@@ -1,3 +1,5 @@
+<p align="center"><img src="macsteam-app/AppIcon.svg" alt="macSteam+ icon" width="128"></p>
+
 # macSteam+
 
 **Unlock and download Steam games on any Apple Silicon Mac.**
@@ -34,6 +36,18 @@ Think SteamTools, OpenSteamTool or SLSsteam, but made for macOS. macSteam+ (`mac
 - macOS 13 Ventura or later
 - [Steam](https://store.steampowered.com/about/) installed in your Applications folder
 
+## Using macSteam+ with NotProton
+
+Want to play a Windows game on your Mac? [NotProton](https://github.com/NotProtonNot/NotProton) lets Steam run it through CrossOver. macSteam+ adds the game to your library; NotProton handles launching it.
+
+1. Set up NotProton and its supported CrossOver runner first. Follow NotProton's instructions to choose its compatibility tool in Steam.
+2. In macSteam+, open **Steam Setup** and click **Install** (or **Reinstall**).
+3. Check that the **NotProton compatibility** row shows it as installed. Add the game in **Import Apps**, then install and play it in Steam.
+
+Already installed macSteam+ first? In **Steam Setup**, click **Uninstall**. Set up NotProton, then install macSteam+ again. **Repair** and **Uninstall** also remove NotProton from Steam, so repeat that order afterward.
+
+If the row says **Needs repair**, use NotProton's repair or reinstall option. The row checks the setup; launch a Windows game to confirm it works. Both tools need to support your Steam version.
+
 ## Get started
 
 1. **Download** `macSteam-<version>.dmg` from the [latest release](https://github.com/notsonata/macsteamplus/releases/latest).
@@ -58,25 +72,14 @@ Games you already have are marked **In Library**, so you won't add them twice by
 
 Open **Apps** in the sidebar. Hover over a game and press **▶ Play**. If Steam isn't running, it opens first. A game that isn't downloaded yet shows **Install** instead.
 
-## Using macSteam+ with NotProton
-
-Want to play a Windows game on your Mac? [NotProton](https://github.com/NotProtonNot/NotProton) lets Steam run it through CrossOver. macSteam+ adds the game to your library; NotProton handles launching it.
-
-1. Set up NotProton and its supported CrossOver runner first. Follow NotProton's instructions to choose its compatibility tool in Steam.
-2. In macSteam+, open **Steam Setup** and click **Install** (or **Reinstall**).
-3. Check that the **NotProton compatibility** row shows it as installed. Add the game in **Import Apps**, then install and play it in Steam.
-
-Already installed macSteam+ first? In **Steam Setup**, click **Uninstall**. Set up NotProton, then install macSteam+ again. **Repair** and **Uninstall** also remove NotProton from Steam, so repeat that order afterward.
-
-If the row says **Needs repair**, use NotProton's repair or reinstall option. The row checks the setup; launch a Windows game to confirm it works. Both tools need to support your Steam version.
-
 ## Good to know
 
 - **LuaTools sign-in (optional):** some games are only available through LuaTools. Click **Sign in with Discord** under **Get This Game**, or use a `/login` code from the LuaTools Discord. You stay signed in; sign out any time in **Settings**.
 - **"macSteam+ wants to use your confidential information":** after an update, macOS may ask this about your sign-in. Click **Always Allow**.
 - **Steam updates:** macSteam+ stops Steam from updating itself, because a Steam update can break it until macSteam+ catches up. You can change this in **Steam Setup**.
 - **Something broke after a Steam update?** Open **Steam Setup**. It shows what's wrong and offers a fix (**Update**, **Reinstall** or **Repair**).
-- **Your settings** live in `~/Library/Application Support/macSteam/`, along with a log file (`macsteam.log`) that helps when reporting problems.
+- **Reporting a problem?** Open **Settings → Troubleshooting → Export Logs…**. It saves macSteam+, Steam and NotProton logs into one `.zip` you can attach to a bug report. Your game list and keys aren't included, but Steam's logs can contain your account name, so check before posting it publicly.
+- **Your settings** live in `~/Library/Application Support/macSteam/`, along with a log file (`macsteam.log`).
 
 ## Troubleshooting
 
