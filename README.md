@@ -1,12 +1,106 @@
-# macSteam+ — Steam unlocker for macOS (Apple Silicon)
+# macSteam+
 
-**macSteam+** (`macsteamplus`) is a Steam unlock client for **every Apple Silicon Mac**: any M-series chip (M1 and later, including Pro, Max and Ultra). Think SteamTools / OpenSteamTool / SLSsteam, but native to macOS. It unlocks games in the real Steam client, imports `.lua` manifests with depot keys, and downloads games through Steam itself.
+**Unlock and download Steam games on any Apple Silicon Mac.**
 
-It's a fork of [crghofficial/macsteam](https://github.com/crghofficial/macsteam) with extra fixes and speed improvements for large libraries. **Intel Macs are not supported.**
+macSteam+ works with the real Steam app on your Mac. You find a game, add it with one click, and Steam downloads and runs it like any other game in your library.
 
-[Download the latest release](https://github.com/notsonata/macsteamplus/releases/latest)
+**[⬇ Download the latest version](https://github.com/notsonata/macsteamplus/releases/latest)**
 
-## Features
+Works on every Apple Silicon Mac (M1 and later). Intel Macs aren't supported.
+
+Think SteamTools, OpenSteamTool or SLSsteam, but made for macOS. macSteam+ (`macsteamplus`) is a fork of [macSteam](https://github.com/crghofficial/macsteam) with extra fixes, speed improvements for large libraries and a redesigned app.
+
+## What it does
+
+- **Find games in seconds.** Search by name, or browse what's trending on Steam right now, all inside the app.
+- **Add a game with one click.** macSteam+ fetches what the game needs and adds it to your Steam library. Already have a `.lua` or `.zip` file? Drag it in.
+- **Play from one place.** Your games appear in a grid with their artwork. Press **Play** and Steam opens and launches the game.
+- **Stays out of your way.** Steam keeps working the way it always has. Downloads, updates and your library all happen in Steam.
+
+## What you need
+
+- A Mac with Apple Silicon (M1 or later)
+- macOS 13 Ventura or later
+- [Steam](https://store.steampowered.com/about/) installed in your Applications folder
+
+## Get started
+
+1. **Download** `macSteam-<version>.dmg` from the [latest release](https://github.com/notsonata/macsteamplus/releases/latest).
+2. **Install:** open the downloaded file and drag **macSteam+** into **Applications**.
+3. **Open it:** the first time, macOS may say it can't check the app. Open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
+4. **Set up Steam:** in macSteam+, click **Steam Setup** in the sidebar, then **Install**. If macOS asks whether macSteam+ may change other apps, click **Allow**.
+
+That's it. You only do this once.
+
+## Add a game
+
+1. Click **Import Apps**.
+2. Type the game's name and press **Search**, or pick something from **Trending**.
+3. Click the game. Under **Get This Game**, click **Fetch**. If the game is only available through LuaTools, sign in first (see Good to know below).
+   - Already have a `.lua` or `.zip` file? Just drag it onto the window.
+4. Click **Import**.
+5. If Steam is open, click **Restart Steam** in the banner at the top. The game then shows up in your Steam library, ready to download.
+
+Games you already have are marked **In Library**, so you won't add them twice by accident.
+
+## Play
+
+Open **Apps** in the sidebar. Hover over a game and press **▶ Play**. If Steam isn't running, it opens first. A game that isn't downloaded yet shows **Install** instead.
+
+## Using macSteam+ with NotProton
+
+1. Install [NotProton](https://github.com/NotProtonNot/NotProton) into Steam and set up its supported CrossOver runner. Both tools must support the same Steam client build.
+2. In macSteam+, open **Steam Setup** and click **Install** (or **Reinstall**). macSteam+ keeps NotProton's dylib in Steam's launch setting.
+3. Check the **NotProton compatibility** row. **Installed** means Steam is set to load `notproton.dylib` and the compatibility tool and runner are present. **Needs repair** names a missing piece; use NotProton's repair or reinstall flow, then reinstall macSteam+ if necessary. This is an installation check, so confirm a Windows game launches in Steam too.
+
+If macSteam+ was installed first, use **Steam Setup → Uninstall**, install NotProton, then install macSteam+ again. NotProton's installer may reject a Steam bundle modified by another injector. Avoid pinning or downgrading Steam without checking NotProton's supported versions. Steam's `LSEnvironment` → `DYLD_INSERT_LIBRARIES` setting should list both `notproton.dylib` and `macsteam.dylib`.
+
+**Steam Setup → Repair** and **Uninstall** replace the Steam app bundle with a clean copy. That also removes NotProton's injected library from Steam; reinstall NotProton before reinstalling macSteam+ afterward.
+
+## Good to know
+
+- **LuaTools sign-in (optional):** some games are only available through LuaTools. Click **Sign in with Discord** under **Get This Game**, or use a `/login` code from the LuaTools Discord. You stay signed in; sign out any time in **Settings**.
+- **"macSteam+ wants to use your confidential information":** after an update, macOS may ask this about your sign-in. Click **Always Allow**.
+- **Steam updates:** macSteam+ stops Steam from updating itself, because a Steam update can break it until macSteam+ catches up. You can change this in **Steam Setup**.
+- **Something broke after a Steam update?** Open **Steam Setup**. It shows what's wrong and offers a fix (**Update**, **Reinstall** or **Repair**).
+- **Your settings** live in `~/Library/Application Support/macSteam/`, along with a log file (`macsteam.log`) that helps when reporting problems.
+
+## Troubleshooting
+
+**Steam says “No Internet Connection” or stays on “Starting download” for an imported game**
+Steam may still be online while its manifest request code lookup fails. Check `~/Library/Application Support/macsteam/macsteam.log` for `opensteamtool FAILED` or `TIMEOUT`. If the rest of Steam works, try **System Settings → Wi-Fi → your network → Details → DNS**, add `1.1.1.1` and `1.0.0.1`, click **OK**, and retry the download. On one affected network, the original DNS servers could not resolve the lookup host to a usable IPv4 address; changing DNS restored downloads. If this does not help, restore your original DNS settings and check the network or service again.
+
+**"Content still encrypted" or "Missing decryption key"**
+The depot key isn't in your config. Re-import the game's `.lua`. On upstream macSteam this also happened to every game after the 256th; macSteam+ fixes that.
+
+**Steam shows "Not Responding" while a download starts**
+Upstream macSteam fetched manifest codes one at a time on Steam's main thread. macSteam+ fetches them in parallel and with a timeout, so update to the latest release.
+
+**Download is slow at "Preallocating" / "Reclaiming disk space"**
+That's Steam reserving space for every file before downloading, one file at a time. Games with many small files (asset-pack DLC, for example) are slow at this step, especially on external drives. Removing DLC you don't need speeds it up a lot.
+
+**Does it work on Intel Macs?**
+No. Only Apple Silicon (arm64).
+
+## What's new in 1.1.0-plus
+
+- **Import Apps, redesigned.** One page for searching, browsing Trending (Top Sellers, Most Played, New Releases, Specials) and dropping `.lua` or `.zip` files. Each game opens in place with store art, tags, price and Metacritic badges, the full description and a screenshot viewer.
+- **LuaTools sign-in.** Sign in with Discord or a `/login` code instead of pasting a token. The session is stored in the Keychain and renewed automatically. A fetch that returns a bare `.lua` instead of a ZIP now imports too.
+- **In Library badges.** Games you already have, or have waiting in the review list, are marked, so you don't fetch them twice by accident.
+- **Restart Steam banner.** After an import, macSteam+ offers to restart Steam cleanly so the new games appear.
+- **Apps page with Play.** Your unlocked games in a card grid with install state, including games on external drives. **Play** launches a game through Steam, starting Steam if needed.
+- **Steam Setup.** Install and Repair are one page with a status card, an activity log and maintenance actions.
+- **Licences survive reconnects.** Imported games stay owned when Steam reconnects mid-session. The injection package (20200) is always kept in the config.
+- **NotProton coexistence.** See the Features list above.
+- **Look and feel.** Liquid Glass buttons, soft cards, a larger default window, and Settings laid out like Steam Setup.
+
+See [CHANGELOG.md](CHANGELOG.md) for every release.
+
+---
+
+## For developers
+
+### Full feature list
 
 - **Game ownership spoofing**: Steam treats unlocked games and DLC as owned.
 - **Lua manifest import**: drag in a `.lua` (or a zip of them) and macSteam+ adds the app IDs, DLC and depot decryption keys.
@@ -25,9 +119,23 @@ It's a fork of [crghofficial/macsteam](https://github.com/crghofficial/macsteam)
 - **macSteam+ app**: install or remove the dylib, import games, toggle features, and pin Steam to a supported build. The **Steam Setup** page shows Steam, macSteam+'s dylib, and NotProton's installation status with one main action (Install, Update or Reinstall), an activity log, and maintenance actions to block or allow Steam updates, repair Steam, or uninstall macSteam+.
 - **Signature-based hooking**: function lookups survive most Steam client updates.
 
-## What's new in macSteam+
+### How it works
 
-Compared with upstream macSteam 0.8.3:
+1. The config app copies `macsteam.dylib` into the Steam app bundle and adds it to Steam's `DYLD_INSERT_LIBRARIES`.
+2. When Steam starts, the dylib finds the Steam functions it needs by signature and hooks them (ownership checks, licenses, depot decryption keys, manifest request codes and more).
+
+The Import Apps page (search and Trending) contacts Steam for game search, store previews (`store.steampowered.com/api/appdetails`) and charts (`api/featuredcategories`, `ISteamChartsService/GetMostPlayedGames`), the LuaTools manifest backend for source availability, and the chosen source or lua.tools for downloads. Steam downloads and manifest request code lookups continue to use their existing endpoints.
+
+### Supported Steam version
+
+| macSteam+ | Steam client build | Architecture |
+|-----------|--------------------|--------------|
+| 1.1.0-plus | 1794536281 | arm64 (Apple Silicon) |
+| 1.0.0-plus | 1794536281 | arm64 (Apple Silicon) |
+
+If Steam updates to a newer build, the config app offers to pin Steam back to the supported build.
+
+### Changes from upstream macSteam 0.8.3
 
 - **No 256-game limit on depot keys.** Upstream silently dropped depot keys after the 256th game, which caused *"Content still encrypted"* / *"Missing decryption key"* errors on large libraries. macSteam+ loads all of them and logs anything it can't load.
 - **Steam no longer freezes when downloading.** Manifest request codes used to be fetched on Steam's main engine thread with no timeout, so a slow or unreachable server hung the whole client. Lookups now time out after 5 seconds, and repeated failures are skipped for 60 seconds instead of stalling on every depot.
@@ -35,59 +143,7 @@ Compared with upstream macSteam 0.8.3:
 - **Correct supported-build check.** The config app no longer warns that Steam is "newer than the supported version" on the build it actually supports.
 - **Own update feed.** The config app updates from this fork's releases.
 
-## Supported Steam version
-
-| macSteam+ | Steam client build | Architecture |
-|-----------|--------------------|--------------|
-| 1.0.0-plus | 1794536281 | arm64 (Apple Silicon) |
-
-If Steam updates to a newer build, the config app offers to pin Steam back to the supported build.
-
-## Install
-
-1. Download `macSteam-<version>.dmg` from [Releases](https://github.com/notsonata/macsteamplus/releases/latest).
-2. Open it and drag **macSteam+** to Applications.
-3. Open macSteam+, go to **Steam Setup**, and click **Install**.
-4. When macOS asks whether macSteam+ may modify other apps, allow it.
-5. On the **Import** tab, search for a game or drop your `.lua` files, then launch Steam.
-
-Your config lives in `~/Library/Application Support/macSteam/config.yaml` and the log is `macsteam.log` in the same folder.
-
-### Using macSteam+ with NotProton
-
-1. Install [NotProton](https://github.com/NotProtonNot/NotProton) into Steam and set up its supported CrossOver runner. Both tools must support the same Steam client build.
-2. In macSteam+, open **Steam Setup** and click **Install** (or **Reinstall**). macSteam+ keeps NotProton's dylib in Steam's launch setting.
-3. Check the **NotProton compatibility** row. **Installed** means Steam is set to load `notproton.dylib` and the compatibility tool and runner are present. **Needs repair** names a missing piece; use NotProton's repair or reinstall flow, then reinstall macSteam+ if necessary. This is an installation check, so confirm a Windows game launches in Steam too.
-
-If macSteam+ was installed first, use **Steam Setup → Uninstall**, install NotProton, then install macSteam+ again. NotProton's installer may reject a Steam bundle modified by another injector. Avoid pinning or downgrading Steam without checking NotProton's supported versions. Steam's `LSEnvironment` → `DYLD_INSERT_LIBRARIES` setting should list both `notproton.dylib` and `macsteam.dylib`.
-
-**Steam Setup → Repair** and **Uninstall** replace the Steam app bundle with a clean copy. That also removes NotProton's injected library from Steam; reinstall NotProton before reinstalling macSteam+ afterward.
-
-## How it works
-
-1. The config app copies `macsteam.dylib` into the Steam app bundle and adds it to Steam's `DYLD_INSERT_LIBRARIES`.
-2. When Steam starts, the dylib finds the Steam functions it needs by signature and hooks them (ownership checks, licenses, depot decryption keys, manifest request codes and more).
-
-The Import Apps page (search and Trending) contacts Steam for game search, store previews (`store.steampowered.com/api/appdetails`) and charts (`api/featuredcategories`, `ISteamChartsService/GetMostPlayedGames`), the LuaTools manifest backend for source availability, and the chosen source or lua.tools for downloads. Steam downloads and manifest request code lookups continue to use their existing endpoints.
-
-## Troubleshooting / FAQ
-
-**Steam says “No Internet Connection” or stays on “Starting download” for an imported game**
-Steam may still be online while its manifest request code lookup fails. Check `~/Library/Application Support/macsteam/macsteam.log` for `opensteamtool FAILED` or `TIMEOUT`. If the rest of Steam works, try **System Settings → Wi-Fi → your network → Details → DNS**, add `1.1.1.1` and `1.0.0.1`, click **OK**, and retry the download. On one affected network, the original DNS servers could not resolve the lookup host to a usable IPv4 address; changing DNS restored downloads. If this does not help, restore your original DNS settings and check the network or service again.
-
-**"Content still encrypted" or "Missing decryption key"**
-The depot key isn't in your config. Re-import the game's `.lua`. On upstream macSteam this also happened to every game after the 256th; macSteam+ fixes that.
-
-**Steam shows "Not Responding" while a download starts**
-Upstream macSteam fetched manifest codes one at a time on Steam's main thread. macSteam+ fetches them in parallel and with a timeout, so update to the latest release.
-
-**Download is slow at "Preallocating" / "Reclaiming disk space"**
-That's Steam reserving space for every file before downloading, one file at a time. Games with many small files (asset-pack DLC, for example) are slow at this step, especially on external drives. Removing DLC you don't need speeds it up a lot.
-
-**Does it work on Intel Macs?**
-No. Only Apple Silicon (arm64).
-
-## Building from source
+### Building from source
 
 The dylib:
 
@@ -104,20 +160,24 @@ bash make_app.sh
 
 The version and build number live in `src/version.h`.
 
+Building the app needs Xcode 26 or later (the macOS 26 SDK), because it uses the Liquid Glass APIs. With an older SDK it doesn't compile. `make test` runs the C probes in `probes/` and the app's Swift tests.
+
 If you rebuild often, run `scripts/setup-local-signing.sh` once. It creates a self-signed signing identity in its own keychain under `~/Library/Application Support/macSteam-dev/`, and `make_app.sh` then signs local builds with it. macOS keeps the Keychain and external-drive permissions across rebuilds instead of asking again after each one. Releases are always signed ad hoc. Delete that folder to undo it.
 
-## Releasing
+### Releasing
 
 `scripts/release.sh` builds the dylib and the app, packages the DMG, signs it for Sparkle and adds it to `appcast.xml`:
 
 ```bash
-scripts/release.sh 1.0.1-plus --notes notes.md            # build + sign, review locally
-scripts/release.sh 1.0.1-plus --notes notes.md --publish  # also commit, push and create the GitHub release
+scripts/release.sh 1.1.1-plus --notes notes.md            # build + sign, review locally
+scripts/release.sh 1.1.1-plus --notes notes.md --publish  # also commit, push and create the GitHub release
 ```
 
 Locally it signs with the Keychain key `macsteamplus` and checks that the key matches the app's `SUPublicEDKey`.
 
-From GitHub Actions, run the **Release** workflow. It needs the repository secret `SPARKLE_ED_PRIVATE_KEY` (export it with `generate_keys --account macsteamplus -x key.txt`). Set the repository variable `SPARKLE_ED_PUBLIC_KEY` too if you want the key checked against the app.
+Release notes for each version are in [CHANGELOG.md](CHANGELOG.md). Pass that version's section as the notes.
+
+From GitHub Actions, run the **Release** workflow; it builds on the `macos-26` runner. It needs the repository secret `SPARKLE_ED_PRIVATE_KEY` (export it with `generate_keys --account macsteamplus -x key.txt`). Set the repository variable `SPARKLE_ED_PUBLIC_KEY` too if you want the key checked against the app.
 
 The repo also has an experimental launcher that doesn't modify the Steam app bundle. It's not meant for normal use.
 
