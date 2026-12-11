@@ -77,6 +77,7 @@ Open **Apps** in the sidebar. Hover over a game and press **▶ Play**. If Steam
 - **LuaTools sign-in (optional):** some games are only available through LuaTools. Click **Sign in with Discord** under **Get This Game**, or use a `/login` code from the LuaTools Discord. You stay signed in; sign out any time in **Settings**.
 - **"macSteam+ wants to use your confidential information":** after an update, macOS may ask this about your sign-in. Click **Always Allow**.
 - **Steam updates:** macSteam+ stops Steam from updating itself, because a Steam update can break it until macSteam+ catches up. You can change this in **Steam Setup**.
+- **DRM warnings:** macSteam+ flags games whose Steam store page lists third-party DRM, such as Denuvo or an external launcher like the EA app. You'll see a note on the game's page and a badge in the review list, so you know before you fetch or import. Importing is never blocked, but these games may not run from a Steam unlock alone.
 - **Something broke after a Steam update?** Open **Steam Setup**. It shows what's wrong and offers a fix (**Update**, **Reinstall** or **Repair**).
 - **Reporting a problem?** Open **Settings → Troubleshooting → Export Logs…**. It saves macSteam+, Steam and NotProton logs into one `.zip` you can attach to a bug report. Your game list and keys aren't included, but Steam's logs can contain your account name, so check before posting it publicly.
 - **Your settings** live in `~/Library/Application Support/macSteam/`, along with a log file (`macsteam.log`).

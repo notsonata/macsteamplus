@@ -16,6 +16,84 @@ struct StoreAppDetails: Sendable, Equatable {
     let screenshots: [StoreScreenshot]
     let price: StorePrice?
     let metacritic: Int?
+    /// Publisher-declared third-party DRM / required account. Nil when none is declared.
+    var drm: ExternalDRM? = nil
+}
+
+/// Third-party DRM and account requirements declared on the store page
+/// (`drm_notice` and `ext_user_account_notice`).
+struct ExternalDRM: Sendable, Equatable {
+    enum Severity: Int, Sendable, Equatable, Comparable {
+        case info, warning, critical
+        static func < (lhs: Severity, rhs: Severity) -> Bool { lhs.rawValue < rhs.rawValue }
+    }
+
+    let hasDenuvo: Bool
+    /// Recognised non-Denuvo DRM / client labels, deduplicated, in detection order.
+    let otherDRM: [String]
+    /// Short account name from `ext_user_account_notice`, without parenthetical notes.
+    let externalAccount: String?
+    /// Cleaned plain text of `drm_notice` (`<br>` shown as " · ").
+    let rawDRMNotice: String?
+    /// Cleaned plain text of `ext_user_account_notice`.
+    let rawExternalAccountNotice: String?
+
+    var severity: Severity {
+        if hasDenuvo { return .critical }
+        if rawDRMNotice != nil { return .warning }
+        return .info
+    }
+
+    /// True for Denuvo or any publisher-declared DRM; false for an account-only notice.
+    var isOutsideDRM: Bool { severity >= .warning }
+
+    var badgeLabel: String {
+        if hasDenuvo { return "Denuvo" }
+        if let first = otherDRM.first { return first }
+        if rawDRMNotice != nil { return "3rd-Party DRM" }
+        if let account = externalAccount, account.count <= 24 { return account }
+        return "3rd-Party Account"
+    }
+
+    var summaryText: String {
+        if hasDenuvo {
+            if !otherDRM.isEmpty {
+                return "Uses Denuvo and \(otherDRM.joined(separator: ", ")) — requires online activation and may not run with a Steam unlock alone."
+            }
+            return "Uses Denuvo DRM — requires online activation and may not run with a Steam unlock alone."
+        }
+        if rawDRMNotice != nil {
+            return "Uses 3rd-party DRM — may require separate activation or launcher software."
+        }
+        if let account = externalAccount {
+            return "Requires a 3rd-party account (\(account))."
+        }
+        return "Uses 3rd-party DRM or account."
+    }
+
+    /// The store's own wording, for secondary text or a tooltip. Nil when it would
+    /// only repeat the summary.
+    var detailText: String? {
+        var parts: [String] = []
+        if let drm = rawDRMNotice { parts.append(drm) }
+        if let account = rawExternalAccountNotice,
+           !(severity == .info && account == externalAccount) {
+            parts.append("Account: \(account)")
+        }
+        return parts.isEmpty ? nil : parts.joined(separator: "\n")
+    }
+
+    var accessibilitySummary: String {
+        guard let detail = detailText else { return summaryText }
+        return "\(summaryText) Details: \(detail.replacingOccurrences(of: "\n", with: ". "))"
+    }
+}
+
+/// Result of a DRM-only store lookup. `.found(nil)` means the store declares no
+/// third-party DRM; `.unavailable` means the lookup failed or the app is unknown.
+enum StoreDRMLookupResult: Sendable, Equatable {
+    case found(ExternalDRM?)
+    case unavailable
 }
 
 struct StoreScreenshot: Sendable, Equatable {
@@ -131,7 +209,80 @@ enum StoreParsing {
             genres: genres,
             screenshots: Array(screenshots),
             price: price,
-            metacritic: metacritic)
+            metacritic: metacritic,
+            drm: externalDRM(drmNotice: app["drm_notice"] as? String,
+                             externalAccountNotice: app["ext_user_account_notice"] as? String))
+    }
+
+    // MARK: Third-party DRM
+
+    /// The DRM-only appdetails response (`filters=basic,drm_notice,ext_user_account_notice`).
+    static func drmOnly(_ data: Data, appID: Int) -> StoreDRMLookupResult {
+        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let entry = root[String(appID)] as? [String: Any],
+              entry["success"] as? Bool == true,
+              let app = entry["data"] as? [String: Any] else { return .unavailable }
+        return .found(externalDRM(drmNotice: app["drm_notice"] as? String,
+                                  externalAccountNotice: app["ext_user_account_notice"] as? String))
+    }
+
+    /// Nil when neither notice has any text.
+    static func externalDRM(drmNotice: String?, externalAccountNotice: String?) -> ExternalDRM? {
+        let drmText = drmNotice.flatMap(cleanNotice)
+        let accountText = externalAccountNotice.flatMap(cleanNotice)
+        guard drmText != nil || accountText != nil else { return nil }
+
+        let denuvo = [drmText, accountText].contains { $0?.range(of: "denuvo", options: .caseInsensitive) != nil }
+        var others: [String] = []
+        if let drmText {
+            for (label, pattern) in drmLabels
+            where drmText.range(of: pattern, options: [.regularExpression, .caseInsensitive]) != nil
+                && !others.contains(label) {
+                others.append(label)
+            }
+        }
+        return ExternalDRM(hasDenuvo: denuvo, otherDRM: others,
+                           externalAccount: accountText.flatMap(accountName),
+                           rawDRMNotice: drmText, rawExternalAccountNotice: accountText)
+    }
+
+    /// Ordered so the badge prefers the more specific launcher names.
+    private static let drmLabels: [(String, String)] = [
+        ("EA app", "\\b(ea\\s+app|ea\\s+on-?line|origin)\\b"),
+        ("Ubisoft Connect", "\\b(ubisoft|uplay)\\b"),
+        ("The Enigma Protector", "\\benigma\\b"),
+        ("SecuROM", "\\bsecurom\\b"),
+        ("StarForce", "\\bstar\\s?force\\b"),
+        ("Tages", "\\btages\\b"),
+        ("SolidShield", "\\bsolid\\s?shield\\b"),
+        ("Arxan", "\\barxan\\b"),
+        ("VMProtect", "\\bvm\\s?protect\\b"),
+        ("BattlEye", "\\bbattl?eye\\b"),
+        ("Easy Anti-Cheat", "\\beasy\\s?anti-?cheat\\b"),
+    ]
+
+    /// Plain text of a store notice: `<br>` becomes " · ", tags and entities are
+    /// stripped and whitespace collapsed. Nil when nothing is left.
+    static func cleanNotice(_ html: String) -> String? {
+        let marker = "\u{1F}"
+        let split = html.replacingOccurrences(of: "<br\\s*/?>", with: marker,
+                                              options: [.regularExpression, .caseInsensitive])
+        let segments = split.components(separatedBy: marker).compactMap { segment -> String? in
+            let text = plainText(segment)
+                .replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression)
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            return text.isEmpty ? nil : text
+        }
+        return segments.isEmpty ? nil : segments.joined(separator: " · ")
+    }
+
+    /// "Ubisoft Connect account (Supports Linking to Steam Account)" → "Ubisoft Connect account".
+    private static func accountName(_ notice: String) -> String? {
+        let name = notice
+            .replacingOccurrences(of: "\\([^)]*\\)", with: " ", options: .regularExpression)
+            .replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression)
+            .trimmingCharacters(in: .whitespacesAndNewlines.union(CharacterSet(charactersIn: ".,;:-–—·")))
+        return name.isEmpty ? nil : name
     }
 
     /// top_sellers, new_releases and specials from featuredcategories, keyed by their JSON names.

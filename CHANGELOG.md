@@ -2,6 +2,10 @@
 
 Release notes for each macSteam+ version. Lines starting with "- " become the bullets in the Sparkle update window.
 
+## 1.1.1-plus
+
+- Third-party DRM indicators: games whose Steam store page lists Denuvo, other third-party DRM (such as the EA app or The Enigma Protector), or required external accounts now show badges and notices in game details, above Fetch, and in the Import review list.
+
 ## 1.1.0-plus
 
 - Find and add games inside the app: search Steam or browse Trending (Top Sellers, Most Played, New Releases, Specials), with a page for every game showing artwork, details, tags, price, Metacritic score and screenshots.

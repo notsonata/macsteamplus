@@ -32,15 +32,17 @@ func makeGetThisGameSection(_ controls: NSView) -> NSStackView {
 
 // MARK: - Pills and badges
 
-/// A rounded label: a genre or tag pill, or a price or score badge.
+/// A rounded label: a genre or tag pill, or a price or score badge. An optional
+/// leading SF Symbol tints per tone.
 final class PillView: NSView {
-    enum Tone { case neutral, accent, positive, custom(NSColor, text: NSColor) }
+    enum Tone { case neutral, accent, positive, warning, critical, custom(NSColor, text: NSColor) }
 
     private let label = NSTextField(labelWithString: "")
+    private let icon = NSImageView()
     private let tone: Tone
 
     init(_ text: String, tone: Tone = .neutral, font: NSFont = .systemFont(ofSize: 11, weight: .medium),
-         hPad: CGFloat = 8, vPad: CGFloat = 3) {
+         hPad: CGFloat = 8, vPad: CGFloat = 3, symbol: String? = nil) {
         self.tone = tone
         super.init(frame: .zero)
         translatesAutoresizingMaskIntoConstraints = false
@@ -52,12 +54,28 @@ final class PillView: NSView {
         label.setContentCompressionResistancePriority(.required, for: .horizontal)
         setContentHuggingPriority(.required, for: .horizontal)
         addSubview(label)
-        NSLayoutConstraint.activate([
+        var constraints = [
             label.topAnchor.constraint(equalTo: topAnchor, constant: vPad),
             label.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -vPad),
-            label.leadingAnchor.constraint(equalTo: leadingAnchor, constant: hPad),
             label.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -hPad),
-        ])
+        ]
+        if let symbol {
+            icon.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
+            icon.symbolConfiguration = .init(pointSize: max(9, font.pointSize - 1), weight: .semibold)
+            icon.translatesAutoresizingMaskIntoConstraints = false
+            icon.setContentHuggingPriority(.required, for: .horizontal)
+            icon.setContentCompressionResistancePriority(.required, for: .horizontal)
+            icon.setAccessibilityElement(false)
+            addSubview(icon)
+            constraints += [
+                icon.leadingAnchor.constraint(equalTo: leadingAnchor, constant: hPad),
+                icon.centerYAnchor.constraint(equalTo: centerYAnchor),
+                label.leadingAnchor.constraint(equalTo: icon.trailingAnchor, constant: 4),
+            ]
+        } else {
+            constraints.append(label.leadingAnchor.constraint(equalTo: leadingAnchor, constant: hPad))
+        }
+        NSLayoutConstraint.activate(constraints)
         setAccessibilityElement(true)
         setAccessibilityRole(.staticText)
         setAccessibilityLabel(text)
@@ -82,15 +100,142 @@ final class PillView: NSView {
             case .neutral:
                 layer?.backgroundColor = NSColor.labelColor.withAlphaComponent(0.08).cgColor
                 label.textColor = .secondaryLabelColor
+                icon.contentTintColor = .secondaryLabelColor
             case .accent:
                 layer?.backgroundColor = NSColor.controlAccentColor.withAlphaComponent(0.2).cgColor
                 label.textColor = .labelColor
+                icon.contentTintColor = .controlAccentColor
             case .positive:
                 layer?.backgroundColor = NSColor.systemGreen.withAlphaComponent(0.85).cgColor
                 label.textColor = .white
+                icon.contentTintColor = .white
+            case .warning:
+                layer?.backgroundColor = NSColor.systemOrange.withAlphaComponent(0.20).cgColor
+                label.textColor = .labelColor
+                icon.contentTintColor = .systemOrange
+            case .critical:
+                layer?.backgroundColor = NSColor.systemRed.withAlphaComponent(0.20).cgColor
+                label.textColor = .labelColor
+                icon.contentTintColor = .systemRed
             case .custom(let fill, let text):
                 layer?.backgroundColor = fill.cgColor
                 label.textColor = text
+                icon.contentTintColor = text
+            }
+        }
+    }
+}
+
+/// A pill for a third-party DRM or account notice, tinted by severity.
+@MainActor
+func makeDRMPill(_ drm: ExternalDRM,
+                 font: NSFont = .systemFont(ofSize: 12, weight: .semibold),
+                 hPad: CGFloat = 8, vPad: CGFloat = 3) -> PillView {
+    let tone: PillView.Tone
+    let symbol: String
+    switch drm.severity {
+    case .critical: tone = .critical; symbol = "exclamationmark.shield.fill"
+    case .warning: tone = .warning; symbol = "lock.shield.fill"
+    case .info: tone = .neutral; symbol = "info.circle.fill"
+    }
+    let pill = PillView(drm.badgeLabel, tone: tone, font: font, hPad: hPad, vPad: vPad, symbol: symbol)
+    pill.toolTip = drm.detailText ?? drm.summaryText
+    pill.setAccessibilityLabel(drm.isOutsideDRM ? "Third-party DRM: \(drm.badgeLabel)" : "Third-party account: \(drm.badgeLabel)")
+    return pill
+}
+
+/// A flat, soft-tinted card that explains a game's third-party DRM or account
+/// requirement. Hidden until `apply` is given a notice. Informs only.
+@MainActor
+final class DRMNoticeView: NSView {
+    private let icon = NSImageView()
+    private let titleLabel = NSTextField(wrappingLabelWithString: "")
+    private let detailLabel = NSTextField(wrappingLabelWithString: "")
+    private(set) var drm: ExternalDRM?
+
+    override init(frame frameRect: NSRect) {
+        super.init(frame: frameRect)
+        translatesAutoresizingMaskIntoConstraints = false
+        wantsLayer = true
+        layer?.cornerRadius = 8
+        isHidden = true
+
+        icon.symbolConfiguration = .init(pointSize: 14, weight: .semibold)
+        icon.translatesAutoresizingMaskIntoConstraints = false
+        icon.setContentHuggingPriority(.required, for: .horizontal)
+        icon.setContentCompressionResistancePriority(.required, for: .horizontal)
+        icon.setAccessibilityElement(false)
+
+        titleLabel.font = .systemFont(ofSize: 12, weight: .medium)
+        titleLabel.textColor = .labelColor
+        titleLabel.isSelectable = false
+        detailLabel.font = .systemFont(ofSize: 11)
+        detailLabel.textColor = Colors.secondaryText
+        detailLabel.isSelectable = false
+        detailLabel.isHidden = true
+        for label in [titleLabel, detailLabel] {
+            label.lineBreakMode = .byWordWrapping
+            label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+            label.setAccessibilityElement(false)
+        }
+
+        let texts = NSStackView(views: [titleLabel, detailLabel])
+        texts.orientation = .vertical
+        texts.alignment = .leading
+        texts.spacing = 2
+        texts.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(icon)
+        addSubview(texts)
+        NSLayoutConstraint.activate([
+            icon.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 12),
+            icon.topAnchor.constraint(equalTo: topAnchor, constant: 10),
+            texts.leadingAnchor.constraint(equalTo: icon.trailingAnchor, constant: 8),
+            texts.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -12),
+            texts.topAnchor.constraint(equalTo: topAnchor, constant: 10),
+            texts.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -10),
+        ])
+    }
+    required init?(coder: NSCoder) { fatalError() }
+
+    /// Shows the notice, or hides the card for nil.
+    func apply(_ drm: ExternalDRM?) {
+        self.drm = drm
+        guard let drm else {
+            isHidden = true
+            setAccessibilityElement(false)
+            return
+        }
+        isHidden = false
+        titleLabel.stringValue = drm.summaryText
+        detailLabel.stringValue = drm.detailText ?? ""
+        detailLabel.isHidden = drm.detailText == nil
+        applyColors()
+        setAccessibilityElement(true)
+        setAccessibilityRole(.group)
+        setAccessibilityLabel(drm.accessibilitySummary)
+    }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        applyColors()
+    }
+
+    private func applyColors() {
+        guard let drm else { return }
+        effectiveAppearance.performAsCurrentDrawingAppearance { [self] in
+            switch drm.severity {
+            case .critical:
+                layer?.backgroundColor = NSColor.systemRed.withAlphaComponent(0.11).cgColor
+                icon.image = NSImage(systemSymbolName: "exclamationmark.shield.fill", accessibilityDescription: nil)
+                icon.contentTintColor = .systemRed
+            case .warning:
+                layer?.backgroundColor = NSColor.systemOrange.withAlphaComponent(0.11).cgColor
+                icon.image = NSImage(systemSymbolName: "lock.shield.fill", accessibilityDescription: nil)
+                icon.contentTintColor = .systemOrange
+            case .info:
+                layer?.backgroundColor = NSColor.labelColor.withAlphaComponent(0.05).cgColor
+                icon.image = NSImage(systemSymbolName: "info.circle.fill", accessibilityDescription: nil)
+                icon.contentTintColor = Colors.secondaryText
             }
         }
     }
@@ -144,6 +289,7 @@ final class CardBadgeView: NSView {
 final class FlowLayoutView: NSView {
     var hSpacing: CGFloat = 6
     var vSpacing: CGFloat = 6
+    var centerItemsVertically = false
     private var measuredHeight: CGFloat = 0
 
     override var isFlipped: Bool { true }
@@ -157,7 +303,9 @@ final class FlowLayoutView: NSView {
     func setItems(_ views: [NSView]) {
         subviews.forEach { $0.removeFromSuperview() }
         for view in views {
+            let size = view.fittingSize
             view.translatesAutoresizingMaskIntoConstraints = true
+            view.frame = NSRect(origin: .zero, size: size)
             addSubview(view)
         }
         needsLayout = true
@@ -181,18 +329,32 @@ final class FlowLayoutView: NSView {
     private func arrange(width: CGFloat, apply: Bool) -> CGFloat {
         guard width > 0, !subviews.isEmpty else { return 0 }
         var x: CGFloat = 0, y: CGFloat = 0, rowHeight: CGFloat = 0
+        var row: [(NSView, CGFloat, NSSize)] = []
+
+        func flushRow() {
+            if apply {
+                for (view, itemX, size) in row {
+                    let dy = centerItemsVertically ? ((rowHeight - size.height) / 2).rounded() : 0
+                    view.frame = NSRect(x: itemX, y: y + dy, width: size.width, height: size.height)
+                }
+            }
+            row.removeAll(keepingCapacity: true)
+        }
+
         for view in subviews {
             var size = view.fittingSize
             size.width = min(size.width, width)
             if x > 0, x + size.width > width {
+                flushRow()
                 x = 0
                 y += rowHeight + vSpacing
                 rowHeight = 0
             }
-            if apply { view.frame = NSRect(x: x, y: y, width: size.width, height: size.height) }
+            row.append((view, x, size))
             x += size.width + hSpacing
             rowHeight = max(rowHeight, size.height)
         }
+        flushRow()
         return y + rowHeight
     }
 }

@@ -19,6 +19,14 @@ final class GameReviewCell: NSTableCellView {
     private let summaryLabel = NSTextField(labelWithString: "")
     private let markerLabel = NSTextField(labelWithString: "")
 
+    private var drmPill: PillView?
+    private var textStack: NSStackView!
+    private var pillConstraints: [NSLayoutConstraint] = []
+    private(set) var drm: ExternalDRM?
+    private var title = ""
+    private var summary = ""
+    private var importable = true
+
     private let removeButton = NSButton()
     private var hoverArea: NSTrackingArea?
     var onRemove: (() -> Void)?
@@ -86,6 +94,7 @@ final class GameReviewCell: NSTableCellView {
         text.alignment = .leading
         text.spacing = 2
         text.translatesAutoresizingMaskIntoConstraints = false
+        textStack = text
 
         tile.addSubview(glyph)
         tile.addSubview(artView)
@@ -138,7 +147,8 @@ final class GameReviewCell: NSTableCellView {
                    summary: String,
                    importable: Bool,
                    cachedName: String?,
-                   cachedImage: NSImage?) {
+                   cachedImage: NSImage?,
+                   drm: ExternalDRM? = nil) {
         setArt(cachedImage)
 
         let shown = (cachedName?.isEmpty == false) ? cachedName! : title
@@ -150,15 +160,51 @@ final class GameReviewCell: NSTableCellView {
         markerLabel.stringValue = importable ? "" : "Can’t import"
         markerLabel.textColor = importable ? Colors.secondaryText : .secondaryLabelColor
 
+        self.title = shown
+        self.summary = summary
+        self.importable = importable
+        setDRM(drm)
         setAccessibilityElement(true)
         setAccessibilityRole(.group)
-        setAccessibilityLabel(importable ? "\(shown). \(summary)." : "\(shown). \(summary). Can’t import.")
+        updateAccessibilityLabel()
     }
 
     func setName(_ name: String) {
         guard !name.isEmpty else { return }
         titleLabel.stringValue = name
-        setAccessibilityLabel(name)
+        title = name
+        updateAccessibilityLabel()
+    }
+
+    /// Shows a compact badge for Denuvo or other third-party DRM on importable rows.
+    /// Nil, an account-only notice, or a non-importable row removes it.
+    func setDRM(_ drm: ExternalDRM?) {
+        let shown = (importable && drm?.isOutsideDRM == true) ? drm : nil
+        self.drm = shown
+        drmPill?.removeFromSuperview()
+        NSLayoutConstraint.deactivate(pillConstraints)
+        pillConstraints = []
+        drmPill = nil
+        if let shown {
+            let pill = makeDRMPill(shown, font: .systemFont(ofSize: 11, weight: .semibold), hPad: 7, vPad: 2)
+            addSubview(pill)
+            drmPill = pill
+            // Also keeps the title and summary clear of the pill.
+            pillConstraints = [
+                pill.trailingAnchor.constraint(equalTo: markerLabel.leadingAnchor, constant: -8),
+                pill.centerYAnchor.constraint(equalTo: centerYAnchor),
+                textStack.trailingAnchor.constraint(lessThanOrEqualTo: pill.leadingAnchor, constant: -8),
+            ]
+            NSLayoutConstraint.activate(pillConstraints)
+        }
+        updateAccessibilityLabel()
+    }
+
+    private func updateAccessibilityLabel() {
+        guard !title.isEmpty else { return }
+        var label = importable ? "\(title). \(summary)." : "\(title). \(summary). Can’t import."
+        if let drm { label += " \(drm.accessibilitySummary)" }
+        setAccessibilityLabel(label)
     }
 
     func setArt(_ image: NSImage?) {
@@ -170,6 +216,7 @@ final class GameReviewCell: NSTableCellView {
     override func prepareForReuse() {
         super.prepareForReuse()
         setArt(nil)
+        setDRM(nil)
         onRemove = nil
         removeButton.alphaValue = 0
     }

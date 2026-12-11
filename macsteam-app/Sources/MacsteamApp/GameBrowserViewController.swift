@@ -104,6 +104,9 @@ final class GameBrowserViewController: NSViewController {
     private var libraryLabel: NSTextField!
     private var showInAppsButton: NSButton!
     private var libraryRow: NSStackView!
+    private var drmIcon: NSImageView!
+    private var drmLabel: NSTextField!
+    private var drmRow: NSStackView!
 
     private enum Mode { case trending, results }
     private enum ListState: Equatable { case loading, empty, failed(String), loaded }
@@ -332,11 +335,31 @@ final class GameBrowserViewController: NSViewController {
         libraryRow.alignment = .centerY
         libraryRow.spacing = 8
         libraryRow.isHidden = true
-        let getContent = NSStackView(views: [libraryRow, fetchControls])
+        // Third-party DRM, from the store page. Informs only; Fetch stays available.
+        drmIcon = NSImageView()
+        drmIcon.symbolConfiguration = .init(pointSize: 13, weight: .semibold)
+        drmIcon.translatesAutoresizingMaskIntoConstraints = false
+        drmIcon.setContentHuggingPriority(.required, for: .horizontal)
+        drmIcon.setAccessibilityElement(false)
+        drmLabel = NSTextField(wrappingLabelWithString: "")
+        drmLabel.font = Typography.caption
+        drmLabel.textColor = Colors.secondaryText
+        drmLabel.isSelectable = false
+        drmLabel.lineBreakMode = .byWordWrapping
+        drmLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        drmLabel.setAccessibilityElement(false)
+        drmRow = NSStackView(views: [drmIcon, drmLabel])
+        drmRow.orientation = .horizontal
+        drmRow.alignment = .top
+        drmRow.spacing = 8
+        drmRow.isHidden = true
+        preview.onDetailsLoaded = { [weak self] details in self?.applyDetailDRM(details.drm) }
+        let getContent = NSStackView(views: [libraryRow, drmRow, fetchControls])
         getContent.orientation = .vertical
         getContent.alignment = .leading
         getContent.spacing = 10
         libraryRow.widthAnchor.constraint(lessThanOrEqualTo: getContent.widthAnchor).isActive = true
+        drmRow.widthAnchor.constraint(equalTo: getContent.widthAnchor).isActive = true
         fetchControls.widthAnchor.constraint(equalTo: getContent.widthAnchor).isActive = true
         let getSection = makeGetThisGameSection(getContent)
 
@@ -381,6 +404,32 @@ final class GameBrowserViewController: NSViewController {
         libraryRow.setAccessibilityElement(true)
         libraryRow.setAccessibilityRole(.group)
         libraryRow.setAccessibilityLabel(text)
+    }
+
+    /// Shows a warning above Fetch for Denuvo or other third-party DRM. An account-only
+    /// notice or none hides it. Never disables Fetch.
+    func applyDetailDRM(_ drm: ExternalDRM?) {
+        guard let drm, drm.isOutsideDRM else {
+            drmRow.isHidden = true
+            drmLabel.stringValue = ""
+            drmLabel.toolTip = nil
+            drmRow.toolTip = nil
+            drmRow.setAccessibilityElement(false)
+            return
+        }
+        let critical = drm.severity == .critical
+        drmIcon.image = NSImage(systemSymbolName: critical ? "exclamationmark.shield.fill" : "lock.shield.fill",
+                                accessibilityDescription: nil)
+        drmIcon.contentTintColor = critical ? .systemRed : .systemOrange
+        drmLabel.textColor = critical ? .labelColor : Colors.secondaryText
+        drmLabel.stringValue = drm.summaryText
+        let tip = drm.detailText ?? drm.summaryText
+        drmLabel.toolTip = tip
+        drmRow.toolTip = tip
+        drmRow.isHidden = false
+        drmRow.setAccessibilityElement(true)
+        drmRow.setAccessibilityRole(.group)
+        drmRow.setAccessibilityLabel(drm.accessibilitySummary)
     }
 
     @objc private func showInAppsAction() { onShowInApps?() }
@@ -861,6 +910,7 @@ final class GameBrowserViewController: NSViewController {
         backButton.title = fromTrending ? "Back to Trending" : "Back to Results"
         backButton.setAccessibilityLabel(fromTrending ? "Back to the trending list"
                                                       : "Back to the search results")
+        applyDetailDRM(nil)
         preview.load(appID: card.appID, fallbackName: card.gameName)
         fetchControls.select(LuaToolsGame(id: card.appID, name: card.gameName))
         applyDetailStatus(libraryStatusProvider?(card.appID) ?? .none)
@@ -884,6 +934,7 @@ final class GameBrowserViewController: NSViewController {
         fetchControls.clear()
         fetchControls.isAlreadyInLibrary = false
         libraryRow.isHidden = true
+        applyDetailDRM(nil)
         inDetail = false
         refreshLayoutState()
         if restoreScroll { scrollPage(to: savedScrollY) }
