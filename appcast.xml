@@ -5,6 +5,18 @@
     <description>Most recent changes for macSteam+.</description>
     <language>en</language>
     <item>
+      <title>Version 1.1.1-plus</title>
+      <pubDate>Fri, 11 Dec 2026 12:19:46 GMT</pubDate>
+      <sparkle:version>17</sparkle:version>
+      <sparkle:shortVersionString>1.1.1-plus</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[<ul><li>Third-party DRM indicators: games whose Steam store page lists Denuvo, other third-party DRM (such as the EA app or The Enigma Protector), or required external accounts now show badges and notices in game details, above Fetch, and in the Import review list.</li></ul>]]></description>
+      <enclosure url="https://github.com/notsonata/macsteamplus/releases/download/v1.1.1-plus/macSteam-1.1.1-plus.dmg"
+                 type="application/octet-stream"
+                 sparkle:edSignature="jZniLemCeTuBKmChO7bjLuGpby8CMmlR44xLAdlS5TcqoQ2BIKT81b7C/No+qQNYZIlC7S17NkLrqLYFmrXdDQ=="
+                 length="3004949" />
+    </item>
+    <item>
       <title>Version 1.1.0-plus</title>
       <pubDate>Fri, 11 Dec 2026 06:14:04 GMT</pubDate>
       <sparkle:version>16</sparkle:version>

@@ -3,7 +3,7 @@
 #ifndef MACSTEAM_VERSION_H
 #define MACSTEAM_VERSION_H
 
-#define MACSTEAM_VERSION "1.1.0-plus"
-#define MACSTEAM_BUILD   16   // CFBundleVersion / sparkle:version, must increase every release
+#define MACSTEAM_VERSION "1.1.1-plus"
+#define MACSTEAM_BUILD   17   // CFBundleVersion / sparkle:version, must increase every release
 
 #endif // MACSTEAM_VERSION_H
