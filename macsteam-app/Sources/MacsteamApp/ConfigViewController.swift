@@ -112,7 +112,7 @@ final class ConfigViewController: NSViewController {
 
         let togglesCard = SettingsCard(rows: [
             SettingRow(title: "Hide What's New shelf",
-                       subtitle: "Removes the What's New shelf from the top of the Apps list.",
+                       subtitle: "Hides Steam's What's New shelf (news and promotions) at the top of your Steam library. Applies after Steam restarts.",
                        control: hideWhatsNewSwitch),
         ])
         let generalGroup = makeSettingsGroup(caption: "General", card: togglesCard)
