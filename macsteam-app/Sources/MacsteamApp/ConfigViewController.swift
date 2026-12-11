@@ -12,6 +12,9 @@ final class ConfigViewController: NSViewController {
     var hideWhatsNewSwitch: NSSwitch!
     private var checkUpdateButton: NSButton?
     private var autoUpdateSwitch: NSSwitch?
+    private var exportLogsButton: NSButton?
+    private var exportSpinner: NSProgressIndicator?
+    private var isExportingLogs = false
     private var updaterSub: AnyCancellable?
 
     private var appsCardList: AppCardListView?
@@ -150,7 +153,99 @@ final class ConfigViewController: NSViewController {
 
         let accountSection = LuaToolsAccountSection()
 
-        return makeSettingsPage(sections: [generalGroup, accountSection, updatesGroup])
+        return makeSettingsPage(sections: [generalGroup, accountSection, updatesGroup,
+                                           buildTroubleshootingGroup()])
+    }
+
+    private func buildTroubleshootingGroup() -> NSStackView {
+        let button = NSButton(title: "Export Logs…", target: self, action: #selector(exportLogsTapped))
+        button.bezelStyle = .rounded
+        button.controlSize = .regular
+        exportLogsButton = button
+
+        let spinner = NSProgressIndicator()
+        spinner.style = .spinning
+        spinner.controlSize = .small
+        spinner.isIndeterminate = true
+        spinner.isDisplayedWhenStopped = false
+        exportSpinner = spinner
+
+        let control = NSStackView(views: [spinner, button])
+        control.orientation = .horizontal
+        control.spacing = 8
+        control.alignment = .centerY
+        control.setAccessibilityLabel("Export logs")
+
+        let card = SettingsCard(rows: [
+            SettingRow(title: "Export logs",
+                       subtitle: "Saves macSteam+, Steam and NotProton logs to a .zip you can attach to a bug report.",
+                       control: control),
+        ])
+
+        let note = NSTextField(wrappingLabelWithString:
+            "Logs can include your Steam account name and folder paths. Your game list and keys aren’t included.")
+        note.font = Typography.caption
+        note.textColor = Colors.quiet
+        note.isSelectable = false
+        let footnote = makeSettingsFootnote(note)
+
+        applyExportState()
+        return makeSettingsGroup(caption: "Troubleshooting", card: card, footers: [footnote])
+    }
+
+    private func applyExportState() {
+        exportLogsButton?.isEnabled = !isExportingLogs
+        exportLogsButton?.title = isExportingLogs ? "Exporting…" : "Export Logs…"
+        if isExportingLogs { exportSpinner?.startAnimation(nil) } else { exportSpinner?.stopAnimation(nil) }
+    }
+
+    @objc private func exportLogsTapped() {
+        guard !isExportingLogs else { return }
+        let panel = NSSavePanel()
+        panel.title = "Export Logs"
+        panel.prompt = "Export"
+        panel.allowedContentTypes = [.zip]
+        panel.nameFieldStringValue = LogExporter.defaultFileName()
+        panel.directoryURL = FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask).first
+        panel.canCreateDirectories = true
+
+        let begin: (NSApplication.ModalResponse) -> Void = { [weak self] response in
+            guard response == .OK, let url = panel.url else { return }
+            self?.runLogExport(to: url)
+        }
+        if let window = view.window {
+            panel.beginSheetModal(for: window, completionHandler: begin)
+        } else {
+            begin(panel.runModal())
+        }
+    }
+
+    private func runLogExport(to url: URL) {
+        isExportingLogs = true
+        applyExportState()
+        let roots = LogExporter.Roots.live()
+        Task { [weak self] in
+            let outcome: Result<Void, Error> = await Task.detached(priority: .userInitiated) {
+                do {
+                    try LogExporter.export(to: url, roots: roots, facts: .live())
+                    return .success(())
+                } catch {
+                    return .failure(error)
+                }
+            }.value
+            self?.finishLogExport(outcome, url: url)
+        }
+    }
+
+    private func finishLogExport(_ outcome: Result<Void, Error>, url: URL) {
+        isExportingLogs = false
+        applyExportState()
+        switch outcome {
+        case .success:
+            NSWorkspace.shared.activateFileViewerSelecting([url])
+        case .failure(let error):
+            presentAlert("Couldn’t export logs", error.localizedDescription, style: .warning)
+        }
     }
 
     @objc private func settingsChanged() {
