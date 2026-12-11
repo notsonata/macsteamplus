@@ -6,7 +6,7 @@ macSteam+ includes code adapted from the following projects. Their licenses appl
 
 Source: https://github.com/madoiscool/LuaTools
 
-Used for: the LuaTools search, source check and fetch flow (`LuaToolsClient.swift`, `LuaToolsSearchViewController.swift`), and the LuaTools sign-in service: Discord PKCE sign-in, Discord bot `/login` codes and session refresh (`LuaToolsAuth.swift`, `LoopbackCallbackServer.swift`).
+Used for: the LuaTools search, source check and fetch flow (`LuaToolsClient.swift`, `LuaToolsFetchView.swift`, `GameBrowserViewController.swift`), and the LuaTools sign-in service: Discord PKCE sign-in, Discord bot `/login` codes and session refresh (`LuaToolsAuth.swift`, `LoopbackCallbackServer.swift`).
 
 ```
 MIT License
