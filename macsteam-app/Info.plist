@@ -28,13 +28,24 @@
 	<string>13.0</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSExceptionDomains</key>
+		<dict>
+			<key>167.235.229.108</key>
+			<dict>
+				<key>NSExceptionAllowsInsecureHTTPLoads</key>
+				<true/>
+			</dict>
+		</dict>
+	</dict>
 	<key>NSHumanReadableCopyright</key>
 	<string>© 2026 Selectively11</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 	<key>SUFeedURL</key>
-	<string>https://raw.githubusercontent.com/Selectively11/macsteam/main/appcast.xml</string>
+	<string>https://raw.githubusercontent.com/notsonata/macsteamplus/main/appcast.xml</string>
 	<key>SUPublicEDKey</key>
-	<string>rDOXzJ+vt12aWeu9hATgvz6q46MlRcgR4gbTfj5YuWQ=</string>
+	<string>C4SaDdyqA2aooky81lxjP4qNXoR3Y8krPGKl+6Mxykg=</string>
 </dict>
 </plist>

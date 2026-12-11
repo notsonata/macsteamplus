@@ -22,17 +22,26 @@ final class ConfigStore {
     func load() {
         if let text = try? String(contentsOf: configFile, encoding: .utf8) {
             config = MacsteamConfig.parse(text)
+            Self.ensureInjectionPackage(&config)
             lastKnownHash = Self.hash(text)
         } else {
             config = MacsteamConfig()
-            config.packageIds = [Paths.defaultInjectionPackage]
+            Self.ensureInjectionPackage(&config)
             lastKnownHash = nil
         }
+    }
+
+    /// The license package every import uses must always be configured. Steam injects it at
+    /// logon (and on every license list after), so even with no games left it exists for a
+    /// later live reload. Other packages are left untouched.
+    static func ensureInjectionPackage(_ cfg: inout MacsteamConfig) {
+        cfg.addPackage(Paths.defaultInjectionPackage)
     }
 
     func mutate(_ change: (inout MacsteamConfig) -> Void) throws {
         reconcileWithDiskIfChanged()
         change(&config)
+        Self.ensureInjectionPackage(&config)
         try writeAtomically()
     }
 
@@ -51,6 +60,7 @@ final class ConfigStore {
         let onDisk = Self.hash(text)
         if onDisk == lastKnownHash { return }
         config = MacsteamConfig.parse(text)
+        Self.ensureInjectionPackage(&config)
         lastKnownHash = onDisk
     }
 

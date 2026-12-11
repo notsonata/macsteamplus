@@ -60,7 +60,20 @@ final class DropZoneView: ImportDropView {
 
     private let glyph = NSImageView()
     private let label = NSTextField(labelWithString: "Drop Zips, Folders, or .lua Files Here")
-    private let borderLayer = CAShapeLayer()
+    private let contentStack = NSStackView()
+    // Dashed outline that marks the zone as a drop target.
+    private let dashBorder = CAShapeLayer()
+
+    // A short strip on a soft card, for pages where the zone shares space with
+    // other sections.
+    var isCompact = false {
+        didSet {
+            contentStack.orientation = isCompact ? .horizontal : .vertical
+            contentStack.spacing = isCompact ? 10 : 2
+            glyph.symbolConfiguration = .init(pointSize: isCompact ? 20 : 26, weight: .regular)
+            applyAppearance()
+        }
+    }
 
     override var isTargeted: Bool { didSet { applyAppearance() } }
 
@@ -70,10 +83,10 @@ final class DropZoneView: ImportDropView {
         layer?.cornerRadius = Metrics.cornerRadius
         focusRingType = .exterior
 
-        borderLayer.fillColor = nil
-        borderLayer.lineWidth = 1
-        borderLayer.lineDashPattern = [6, 4]
-        layer?.addSublayer(borderLayer)
+        dashBorder.fillColor = nil
+        dashBorder.lineWidth = 1.5
+        dashBorder.lineDashPattern = [6, 4]
+        layer?.addSublayer(dashBorder)
 
         glyph.image = NSImage(systemSymbolName: "arrow.down.doc",
                               accessibilityDescription: "Drop files")
@@ -84,16 +97,18 @@ final class DropZoneView: ImportDropView {
         label.font = Typography.sectionHeader
         label.alignment = .center
 
-        let stack = NSStackView(views: [glyph, label])
-        stack.orientation = .vertical
-        stack.alignment = .centerX
-        stack.spacing = 2
-        stack.setCustomSpacing(6, after: glyph)
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(stack)
+        contentStack.setViews([glyph, label], in: .center)
+        contentStack.orientation = .vertical
+        contentStack.alignment = .centerX
+        contentStack.spacing = 2
+        contentStack.setCustomSpacing(6, after: glyph)
+        contentStack.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(contentStack)
         NSLayoutConstraint.activate([
-            stack.centerXAnchor.constraint(equalTo: centerXAnchor),
-            stack.centerYAnchor.constraint(equalTo: centerYAnchor),
+            contentStack.centerXAnchor.constraint(equalTo: centerXAnchor),
+            contentStack.centerYAnchor.constraint(equalTo: centerYAnchor),
+            contentStack.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor, constant: 12),
+            contentStack.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -12),
         ])
 
         registerForDraggedTypes([.fileURL])
@@ -147,22 +162,28 @@ final class DropZoneView: ImportDropView {
 
     override func layout() {
         super.layout()
-        let inset = borderLayer.lineWidth / 2
+        let inset = dashBorder.lineWidth / 2
         let rect = bounds.insetBy(dx: inset, dy: inset)
-        borderLayer.frame = bounds
-        borderLayer.path = CGPath(roundedRect: rect,
-                                  cornerWidth: Metrics.cornerRadius,
-                                  cornerHeight: Metrics.cornerRadius,
-                                  transform: nil)
+        let radius = max(0, min(Metrics.cornerRadius - inset, rect.width / 2, rect.height / 2))
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        dashBorder.frame = bounds
+        dashBorder.path = rect.width > 0 && rect.height > 0
+            ? CGPath(roundedRect: rect, cornerWidth: radius, cornerHeight: radius, transform: nil)
+            : nil
+        CATransaction.commit()
     }
 
     private func applyAppearance() {
         effectiveAppearance.performAsCurrentDrawingAppearance { [self] in
             let accent = NSColor.controlAccentColor
-            borderLayer.strokeColor = (isTargeted ? accent : NSColor.clear).cgColor
+            let resting: NSColor = isCompact ? Colors.cardFill : .clear
             layer?.backgroundColor = isTargeted
-                ? accent.withAlphaComponent(0.08).cgColor
-                : NSColor.clear.cgColor
+                ? accent.withAlphaComponent(0.12).cgColor
+                : resting.cgColor
+            dashBorder.strokeColor = isTargeted
+                ? accent.cgColor
+                : NSColor.secondaryLabelColor.withAlphaComponent(0.45).cgColor
             glyph.contentTintColor = isTargeted ? accent : .secondaryLabelColor
             label.textColor = isTargeted ? .labelColor : .secondaryLabelColor
         }
@@ -187,8 +208,13 @@ final class PaneDropView: ImportDropView {
     }
     required init?(coder: NSCoder) { fatalError() }
 
+    // The review card: a soft card at rest, tinted while a drag is over it.
     override func updateLayer() {
-        let accent = NSColor.controlAccentColor
-        layer?.backgroundColor = isTargeted ? accent.withAlphaComponent(0.08).cgColor : NSColor.clear.cgColor
+        effectiveAppearance.performAsCurrentDrawingAppearance { [self] in
+            let accent = NSColor.controlAccentColor
+            layer?.backgroundColor = isTargeted
+                ? accent.withAlphaComponent(0.12).cgColor
+                : Colors.cardFill.cgColor
+        }
     }
 }

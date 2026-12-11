@@ -137,6 +137,10 @@ enum SteamInstaller {
         lsEnvironmentInsert()?.split(separator: ":").map(String.init) ?? []
     }
 
+    static func hasOtherInsertedLibraries() -> Bool {
+        insertedLibraries().contains { $0 != Paths.steamAppInjectedDylib.path }
+    }
+
     private static func mergedInsertList() -> String {
         let ours = Paths.steamAppInjectedDylib.path
         let existing = insertedLibraries().filter {

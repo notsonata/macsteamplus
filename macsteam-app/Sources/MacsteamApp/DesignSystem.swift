@@ -16,13 +16,14 @@ enum Typography {
 }
 
 enum Colors {
+    // Soft card: a faint tint of the label colour, so it reads on any window
+    // background (light, dark, Liquid Glass). No border, no shadow.
     static var cardFill: NSColor {
         NSColor(name: "cardFill") { appearance in
             let dark = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
-            return dark ? NSColor(white: 1, alpha: 0.06) : .controlBackgroundColor
+            return dark ? NSColor(white: 1, alpha: 0.07) : NSColor(white: 0, alpha: 0.045)
         }
     }
-    static var hairline: NSColor { .separatorColor.withAlphaComponent(Metrics.hairlineAlpha) }
     static var secondaryText: NSColor { .secondaryLabelColor }
     static var quiet: NSColor { .tertiaryLabelColor }
 }
@@ -31,23 +32,38 @@ enum Metrics {
     static let paneMargin: CGFloat = 24
     static let headerGap: CGFloat = 18
     static let cornerRadius: CGFloat = 10
-    static let hairlineAlpha: CGFloat = 0.6
-    static let formColumnWidth: CGFloat = 460
+    /// Width of the centred column on the Steam Setup and Settings pages.
+    static let pageColumnWidth: CGFloat = 640
+    static let pageSectionSpacing: CGFloat = 22
 }
 
 extension NSView {
     func applyCardSurface() {
         wantsLayer = true
         layer?.cornerRadius = Metrics.cornerRadius
-        layer?.borderWidth = 1
+        layer?.borderWidth = 0
         applyCardSurfaceColors()
     }
 
     func applyCardSurfaceColors() {
         effectiveAppearance.performAsCurrentDrawingAppearance { [weak self] in
             self?.layer?.backgroundColor = Colors.cardFill.cgColor
-            self?.layer?.borderColor = Colors.hairline.cgColor
         }
+    }
+}
+
+// A plain container on the soft card surface.
+class SoftCardView: NSView {
+    override init(frame frameRect: NSRect) {
+        super.init(frame: frameRect)
+        translatesAutoresizingMaskIntoConstraints = false
+        applyCardSurface()
+    }
+    required init?(coder: NSCoder) { fatalError() }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        applyCardSurfaceColors()
     }
 }
 
@@ -112,7 +128,9 @@ final class SettingsCard: NSView {
     static let hInset: CGFloat = 14
     static let vInset: CGFloat = 10
 
-    init(rows: [SettingRow]) {
+    /// Rows are usually `SettingRow`s; any view that pins its own content and
+    /// sizes itself by constraints can sit in the card (for example a header).
+    init(rows: [NSView]) {
         super.init(frame: .zero)
         translatesAutoresizingMaskIntoConstraints = false
         applyCardSurface()
@@ -160,6 +178,64 @@ func settingsGroupLabel(_ text: String) -> NSTextField {
     l.textColor = Colors.secondaryText
     l.translatesAutoresizingMaskIntoConstraints = false
     return l
+}
+
+/// A page section: caption above a card, and an optional footnote under it.
+@MainActor
+func makeSettingsGroup(caption: String, card: NSView, footers: [NSView] = []) -> NSStackView {
+    let group = NSStackView(views: [settingsGroupLabel(caption), card] + footers)
+    group.orientation = .vertical
+    group.alignment = .leading
+    group.spacing = 8
+    group.translatesAutoresizingMaskIntoConstraints = false
+    card.widthAnchor.constraint(equalTo: group.widthAnchor).isActive = true
+    for footer in footers { footer.widthAnchor.constraint(equalTo: group.widthAnchor).isActive = true }
+    return group
+}
+
+/// A footnote in the card's text column (same left inset as row text).
+@MainActor
+func makeSettingsFootnote(_ label: NSTextField) -> NSView {
+    let box = NSView()
+    box.translatesAutoresizingMaskIntoConstraints = false
+    label.translatesAutoresizingMaskIntoConstraints = false
+    box.addSubview(label)
+    NSLayoutConstraint.activate([
+        label.leadingAnchor.constraint(equalTo: box.leadingAnchor, constant: SettingsCard.hInset),
+        label.trailingAnchor.constraint(equalTo: box.trailingAnchor, constant: -SettingsCard.hInset),
+        label.topAnchor.constraint(equalTo: box.topAnchor),
+        label.bottomAnchor.constraint(equalTo: box.bottomAnchor),
+    ])
+    return box
+}
+
+/// A scrolling page with a top-aligned, centred column of sections. Shared by
+/// Steam Setup and Settings so the two pages lay out identically.
+@MainActor
+func makeSettingsPage(sections: [NSView]) -> NSScrollView {
+    let (scroll, document) = makePageScroll()
+    let page = NSStackView(views: sections)
+    page.orientation = .vertical
+    page.alignment = .leading
+    page.spacing = Metrics.pageSectionSpacing
+    page.translatesAutoresizingMaskIntoConstraints = false
+    document.addSubview(page)
+
+    let M = Metrics.paneMargin
+    let preferredWidth = page.widthAnchor.constraint(equalToConstant: Metrics.pageColumnWidth)
+    preferredWidth.priority = .defaultHigh
+    var constraints = [
+        page.topAnchor.constraint(equalTo: document.topAnchor, constant: M),
+        page.centerXAnchor.constraint(equalTo: document.centerXAnchor),
+        page.leadingAnchor.constraint(greaterThanOrEqualTo: document.leadingAnchor, constant: M),
+        page.trailingAnchor.constraint(lessThanOrEqualTo: document.trailingAnchor, constant: -M),
+        page.widthAnchor.constraint(lessThanOrEqualToConstant: Metrics.pageColumnWidth),
+        preferredWidth,
+        page.bottomAnchor.constraint(lessThanOrEqualTo: document.bottomAnchor, constant: -M),
+    ]
+    for child in sections { constraints.append(child.widthAnchor.constraint(equalTo: page.widthAnchor)) }
+    NSLayoutConstraint.activate(constraints)
+    return scroll
 }
 
 @MainActor
@@ -229,30 +305,6 @@ enum StatusTone {
     }
 }
 
-@MainActor
-func runBusy(spinner: NSProgressIndicator,
-             setBusy: @escaping @MainActor (Bool) -> Void,
-             refresh: @escaping @MainActor () -> Void,
-             work: @escaping @Sendable () throws -> Void) {
-    setBusy(true)
-    spinner.startAnimation(nil)
-    DispatchQueue.global(qos: .userInitiated).async {
-        let result: Result<Void, Error> = Result { try work() }
-        DispatchQueue.main.async {
-            spinner.stopAnimation(nil)
-            setBusy(false)
-            if case .failure(let error) = result {
-                if error is SteamInstaller.PermissionDenied {
-                    presentAppManagementAlert()
-                } else {
-                    presentAlert("Couldn't complete", error.localizedDescription, style: .warning)
-                }
-            }
-            refresh()
-        }
-    }
-}
-
 let deleteKeyCodes: Set<UInt16> = [51, 117]
 
 // MARK: - Empty state
@@ -285,69 +337,4 @@ final class EmptyStateView: NSStackView {
         translatesAutoresizingMaskIntoConstraints = false
     }
     required init?(coder: NSCoder) { fatalError() }
-}
-
-final class ResettableSlider: NSSlider {
-    var defaultValue: Double?
-
-    override func mouseDown(with event: NSEvent) {
-        if event.modifierFlags.contains(.option), let value = defaultValue {
-            doubleValue = value
-            sendAction(action, to: target)
-            return
-        }
-        super.mouseDown(with: event)
-    }
-
-    func snappedValue(min minVal: CGFloat, max maxVal: CGFloat, snapDistance: CGFloat) -> CGFloat {
-        var h = Swift.min(Swift.max(CGFloat(doubleValue).rounded(), minVal), maxVal)
-        if let def = defaultValue, abs(h - CGFloat(def)) <= snapDistance {
-            h = CGFloat(def)
-            doubleValue = Double(h)
-        }
-        return h
-    }
-}
-
-@MainActor
-func makeSizeSliderBar(
-    slider: ResettableSlider,
-    min minVal: CGFloat,
-    max maxVal: CGFloat,
-    defaultValue: CGFloat,
-    currentValue: CGFloat,
-    accessibilityLabel: String,
-    smallGlyphSize: CGFloat = 11,
-    largeGlyphSize: CGFloat = 17
-) -> NSStackView {
-    slider.minValue = Double(minVal)
-    slider.maxValue = Double(maxVal)
-    slider.doubleValue = Double(currentValue)
-    slider.defaultValue = Double(defaultValue)
-    slider.controlSize = .regular
-    slider.isContinuous = true
-    slider.setContentHuggingPriority(.defaultLow, for: .horizontal)
-    slider.setAccessibilityLabel(accessibilityLabel)
-    slider.widthAnchor.constraint(equalToConstant: 140).isActive = true
-    slider.numberOfTickMarks = 9
-    slider.allowsTickMarkValuesOnly = false
-
-    let small = NSImageView()
-    small.image = NSImage(systemSymbolName: "photo", accessibilityDescription: nil)
-    small.symbolConfiguration = .init(pointSize: smallGlyphSize, weight: .regular)
-    small.contentTintColor = Colors.secondaryText
-    small.setAccessibilityElement(false)
-
-    let large = NSImageView()
-    large.image = NSImage(systemSymbolName: "photo", accessibilityDescription: nil)
-    large.symbolConfiguration = .init(pointSize: largeGlyphSize, weight: .regular)
-    large.contentTintColor = Colors.secondaryText
-    large.setAccessibilityElement(false)
-
-    let bar = NSStackView(views: [small, slider, large])
-    bar.orientation = .horizontal
-    bar.alignment = .centerY
-    bar.spacing = 5
-    bar.translatesAutoresizingMaskIntoConstraints = false
-    return bar
 }

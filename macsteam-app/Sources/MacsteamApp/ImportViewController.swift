@@ -19,57 +19,111 @@ private extension ImportPlan {
     }
 }
 
+// Reports when the page leaves or joins a window, so running work (a search, a fetch,
+// the success timer) can be cancelled when the user switches panes.
+private final class ImportRootView: NSView {
+    var onWindowChange: ((NSWindow?) -> Void)?
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        onWindowChange?(window)
+    }
+}
+
+// The page's content as one drop target, so files dropped anywhere on the page (over
+// the browse grid as well as the strip or review card) are read. The strip and the
+// review card still handle drops over themselves.
+private final class PageDropView: ImportDropView {
+    var onTargetChanged: ((Bool) -> Void)?
+
+    override var isTargeted: Bool { didSet { onTargetChanged?(isTargeted) } }
+
+    override init(frame frameRect: NSRect) {
+        super.init(frame: frameRect)
+        translatesAutoresizingMaskIntoConstraints = false
+        registerForDraggedTypes([.fileURL])
+    }
+    required init?(coder: NSCoder) { fatalError() }
+}
+
 final class ImportViewController: NSViewController {
     let store: ConfigStore
     let onConfigChanged: () -> Void
+    /// "Show in Apps" in a game's detail (the sidebar switches to Apps).
+    var onShowInApps: (() -> Void)? {
+        didSet { browser?.onShowInApps = onShowInApps }
+    }
 
     private var dropView: DropZoneView!
     private var statusLabel: NSTextField!
     private var reviewTable: DeletingTableView!
     private var applyButton: NSButton!
-    private var sizeSlider: ResettableSlider!
     private var pickButton: NSButton!
     private var spinner: NSProgressIndicator!
 
-    // Hidden until a batch loads; the drop well already prompts.
-    private var reviewCaption: NSTextField!
-    private var addButton: NSButton!
+    private let searchBar = GameSearchBar()
+    private var browser: GameBrowserViewController!
+    private var sectionCaption: NSTextField!
     private var reviewCard: PaneDropView!
-    private var listBar: NSView!
+    private var pageDrop: PageDropView!
+
+    // The page scrolls as a whole: the review table sits in the page, sized to all
+    // its rows, instead of scrolling inside the page.
+    private var pageScroll: NSScrollView!
+    private var reviewTableHeight: NSLayoutConstraint!
 
     private var successView: NSView!
     private var successTitle: NSTextField!
     private var successDetail: NSTextField!
 
-    private var footerDivider: NSBox!
+    /// How long the "Imported …" confirmation stays before the page clears itself.
+    var successClearDelay: TimeInterval = 4
+    private let successClear = DelayedAction()
+    /// The confirmation is on screen (and its timer, if any, is running).
+    var isShowingSuccess: Bool { successView?.isHidden == false }
+    var hasPendingSuccessClear: Bool { successClear.isPending }
 
-    private var emptyStateConstraints: [NSLayoutConstraint] = []
-    private var reviewStateConstraints: [NSLayoutConstraint] = []
-    private var successStateConstraints: [NSLayoutConstraint] = []
+    // The "Restart Steam" prompt. It lives on the root, above the page scroll, so it
+    // stays on screen after the confirmation clears itself.
+    let restartBanner = RestartSteamBanner()
+    private var scrollTopToRoot: NSLayoutConstraint!
+    private var scrollTopToBanner: NSLayoutConstraint!
+    private var isRestartingSteam = false
+    // The banner goes away on its own when Steam stops running (it is polled while the
+    // page is on screen). Off after a failed relaunch, when Steam is meant to be closed.
+    private var hideBannerWhenSteamStops = true
+    private var steamWatch: Task<Void, Never>?
+    private let restartResultClear = DelayedAction()
+    var steamWatchInterval: TimeInterval = 2
+    /// How long "Steam restarted." stays before the banner goes away.
+    var restartResultDelay: TimeInterval = 2
+    var isOfferingRestart: Bool { !restartBanner.isHidden }
+    var restartBannerState: RestartSteamBanner.State { restartBanner.state }
+
+    private var footerDivider: NSBox!
 
     private let art = StoreArtLoader()
 
     let reviewUndoManager = UndoManager()
 
-    private static let minRowHeight: CGFloat = 48
-    private static let maxRowHeight: CGFloat = 160
-    private static let defaultRowHeight: CGFloat = 104
-    private static let snapDistance: CGFloat = 3
-    private static let rowHeightDefaultsKey = "ImportRowHeight"
-    private var rowHeight: CGFloat = ImportViewController.loadRowHeight()
+    private static let rowHeight: CGFloat = 104
 
+    // Decode at twice the tile width so the art stays sharp on Retina displays.
     private var tileArtWidth: CGFloat {
-        ((Self.maxRowHeight - 2 * GameReviewCell.artInset) * GameReviewCell.artAspect * 2).rounded()
+        ((Self.rowHeight - 2 * GameReviewCell.artInset) * GameReviewCell.artAspect * 2).rounded()
     }
 
-    private static func loadRowHeight() -> CGFloat {
-        let stored = UserDefaults.standard.double(forKey: rowHeightDefaultsKey)
-        guard stored > 0 else { return defaultRowHeight }
-        return min(max(CGFloat(stored), minRowHeight), maxRowHeight)
+    // Every change to the review list refreshes the "In Review" indicators.
+    private var items: [ImportPlan] = [] {
+        didSet { browser?.refreshLibraryIndicators() }
     }
-
-    private var items: [ImportPlan] = []
     private var isBusy = false
+    // A LuaTools download is running; its file lands in loadPlans when it ends.
+    private var isFetching = false
+    // The search field or a game card has the keyboard, or the /login code field does.
+    // Return then belongs to it, so the Import button gives up its Return shortcut.
+    private var searchEditing = false
+    private var browserHoldsReturn = false
     private var batchGeneration = 0
 
     private enum Col {
@@ -84,9 +138,62 @@ final class ImportViewController: NSViewController {
     required init?(coder: NSCoder) { fatalError() }
 
     override func loadView() {
-        let root = NSView(frame: NSRect(x: 0, y: 0, width: 690, height: 520))
+        let root = ImportRootView(frame: NSRect(x: 0, y: 0, width: 690, height: 520))
+        root.onWindowChange = { [weak self] window in
+            guard let self else { return }
+            if window == nil {
+                // Leaving the page: stop the search, load or fetch, let the confirmation
+                // go, and let Return go back to Import in case a field held focus.
+                self.browser.pageLeft()
+                self.steamWatch?.cancel()
+                self.steamWatch = nil
+                self.searchEditing = false
+                self.browserHoldsReturn = false
+                self.updateReturnShortcut()
+                if self.isShowingSuccess { self.setState(.empty) }
+            } else {
+                self.browser.pageShown()
+                if self.isOfferingRestart { self.startSteamWatch() }
+            }
+        }
+
+        browser = GameBrowserViewController()
+        browser.onDownload = { [weak self] file in
+            self?.loadPlans(from: [file], removeAfterRead: true)
+        }
+        browser.onFetchingChanged = { [weak self] fetching in
+            guard let self else { return }
+            self.isFetching = fetching
+            self.refreshInputLock()
+            // The search field was emptied during the fetch: Trending comes back now.
+            if !fetching, self.searchBar.isEmpty, self.browser.isShowingResults {
+                self.browser.clearSearch()
+            }
+        }
+        browser.onReturnClaimChanged = { [weak self] claimed in
+            self?.browserHoldsReturn = claimed
+            self?.updateReturnShortcut()
+        }
+        browser.onSearchEnded = { [weak self] in self?.searchBar.clear() }
+        browser.onShowInApps = onShowInApps
+        browser.libraryStatusProvider = { [weak self] appID in
+            guard let self else { return .none }
+            return LibraryStatus.of(appID: appID, config: self.store.config,
+                                    reviewAppIDs: Set(self.items.compactMap(\.mainAppID)))
+        }
+        addChild(browser)
+        let browseView = browser.view
+        browseView.translatesAutoresizingMaskIntoConstraints = false
+
+        searchBar.onSearch = { [weak self] term in self?.browser.search(term) }
+        searchBar.onClear = { [weak self] in self?.browser.clearSearch() }
+        searchBar.onFocusChange = { [weak self] focused in
+            self?.searchEditing = focused
+            self?.updateReturnShortcut()
+        }
 
         dropView = DropZoneView()
+        dropView.isCompact = true
         dropView.translatesAutoresizingMaskIntoConstraints = false
         dropView.onDrop = { [weak self] urls in self?.loadPlans(from: urls) }
         dropView.onActivate = { [weak self] in self?.pickZipAction() }
@@ -106,25 +213,20 @@ final class ImportViewController: NSViewController {
         statusLabel.textColor = .labelColor
         statusLabel.lineBreakMode = .byTruncatingTail
         statusLabel.maximumNumberOfLines = 1
+        statusLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        statusLabel.setContentHuggingPriority(.init(1), for: .horizontal)
 
-        reviewCaption = settingsGroupLabel("Review")
-        reviewCaption.translatesAutoresizingMaskIntoConstraints = false
-
-        addButton = makeButton(title: "Add Zips…", target: self, action: #selector(pickZipAction))
-
-        listBar = makeListBar()
-
-        let scroll = makeScrollView()
-        scroll.translatesAutoresizingMaskIntoConstraints = false
+        sectionCaption = settingsGroupLabel("Add Files")
 
         reviewCard = PaneDropView()
         reviewCard.translatesAutoresizingMaskIntoConstraints = false
         reviewCard.onDrop = { [weak self] urls in self?.loadPlans(from: urls) }
 
         reviewTable = DeletingTableView()
+        reviewTable.translatesAutoresizingMaskIntoConstraints = false
         reviewTable.onDeleteKey = { [weak self] in self?.removeSelected() }
         reviewTable.usesAlternatingRowBackgroundColors = false
-        reviewTable.rowHeight = rowHeight
+        reviewTable.rowHeight = Self.rowHeight
         reviewTable.allowsMultipleSelection = false
         reviewTable.allowsEmptySelection = true
         reviewTable.style = .inset
@@ -143,19 +245,15 @@ final class ImportViewController: NSViewController {
         reviewTable.addTableColumn(gameCol)
         reviewTable.columnAutoresizingStyle = .uniformColumnAutoresizingStyle
 
-        scroll.documentView = reviewTable
-        reviewCard.addSubview(scroll)
-        reviewCard.addSubview(listBar)
-
+        // The card is exactly as tall as its rows.
+        reviewCard.addSubview(reviewTable)
+        reviewTableHeight = reviewTable.heightAnchor.constraint(equalToConstant: 0)
         NSLayoutConstraint.activate([
-            scroll.topAnchor.constraint(equalTo: reviewCard.topAnchor),
-            scroll.leadingAnchor.constraint(equalTo: reviewCard.leadingAnchor),
-            scroll.trailingAnchor.constraint(equalTo: reviewCard.trailingAnchor),
-            scroll.bottomAnchor.constraint(equalTo: listBar.topAnchor, constant: -6),
-
-            listBar.leadingAnchor.constraint(equalTo: reviewCard.leadingAnchor),
-            listBar.trailingAnchor.constraint(equalTo: reviewCard.trailingAnchor),
-            listBar.bottomAnchor.constraint(equalTo: reviewCard.bottomAnchor),
+            reviewTable.topAnchor.constraint(equalTo: reviewCard.topAnchor),
+            reviewTable.leadingAnchor.constraint(equalTo: reviewCard.leadingAnchor),
+            reviewTable.trailingAnchor.constraint(equalTo: reviewCard.trailingAnchor),
+            reviewTable.bottomAnchor.constraint(equalTo: reviewCard.bottomAnchor),
+            reviewTableHeight,
         ])
 
         applyButton = makeButton(title: "Import", target: self, action: #selector(applyAction))
@@ -173,20 +271,91 @@ final class ImportViewController: NSViewController {
 
         let M: CGFloat = Metrics.paneMargin
 
-        root.addSubview(dropView)
-        root.addSubview(pickButton)
-        root.addSubview(spinner)
-        root.addSubview(statusLabel)
-        root.addSubview(reviewCaption)
-        root.addSubview(addButton)
-        root.addSubview(reviewCard)
+        // Everything but the Import button lives in a page-wide vertical scroll, so
+        // nothing compresses or clips when the content outgrows the window. From the
+        // top: the search row, the files (strip or review card), then the browse area.
+        let (scroll, page) = makePageScroll()
+        pageScroll = scroll
+        browser.pageScroll = scroll
+
+        // Top row: search on the left, Choose Files on the right.
+        let topRow = NSStackView(views: [searchBar.field, searchBar.button, pickButton])
+        topRow.orientation = .horizontal
+        topRow.alignment = .centerY
+        topRow.spacing = 8
+        topRow.setCustomSpacing(16, after: searchBar.button)
+        topRow.translatesAutoresizingMaskIntoConstraints = false
+
+        let filesHeader = NSStackView(views: [sectionCaption, statusLabel, spinner])
+        filesHeader.orientation = .horizontal
+        filesHeader.alignment = .centerY
+        filesHeader.spacing = 12
+        filesHeader.translatesAutoresizingMaskIntoConstraints = false
+
+        // The strip and the review card share one slot; setState shows whichever applies.
+        let filesSlot = NSStackView(views: [dropView, reviewCard])
+        filesSlot.orientation = .vertical
+        filesSlot.alignment = .leading
+        filesSlot.spacing = 0
+        filesSlot.translatesAutoresizingMaskIntoConstraints = false
+
+        let content = NSStackView(views: [topRow, filesHeader, filesSlot, browseView])
+        content.orientation = .vertical
+        content.alignment = .leading
+        content.spacing = 10
+        content.setCustomSpacing(18, after: topRow)
+        content.setCustomSpacing(26, after: filesSlot)
+        content.translatesAutoresizingMaskIntoConstraints = false
+
+        pageDrop = PageDropView()
+        pageDrop.onDrop = { [weak self] urls in self?.loadPlans(from: urls) }
+        pageDrop.onTargetChanged = { [weak self] targeted in
+            guard let self else { return }
+            // Same feedback as dropping on the strip or the review card.
+            if !self.dropView.isHidden { self.dropView.isTargeted = targeted }
+            if !self.reviewCard.isHidden { self.reviewCard.isTargeted = targeted }
+        }
+        pageDrop.addSubview(content)
+        page.addSubview(pageDrop)
+
+        restartBanner.isHidden = true
+        restartBanner.onRestart = { [weak self] in self?.restartSteam() }
+        restartBanner.onDismiss = { [weak self] in self?.hideRestartBanner() }
+        scrollTopToRoot = scroll.topAnchor.constraint(equalTo: root.topAnchor)
+        scrollTopToBanner = scroll.topAnchor.constraint(equalTo: restartBanner.bottomAnchor)
+
+        root.addSubview(scroll)
+        root.addSubview(restartBanner)
         root.addSubview(successView)
         root.addSubview(footerDivider)
         root.addSubview(applyButton)
 
         NSLayoutConstraint.activate([
-            dropView.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: M),
-            dropView.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -M),
+            scrollTopToRoot,
+            restartBanner.topAnchor.constraint(equalTo: root.topAnchor, constant: 16),
+            restartBanner.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: M),
+            restartBanner.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -M),
+            scroll.leadingAnchor.constraint(equalTo: root.leadingAnchor),
+            scroll.trailingAnchor.constraint(equalTo: root.trailingAnchor),
+            scroll.bottomAnchor.constraint(equalTo: footerDivider.topAnchor),
+
+            pageDrop.topAnchor.constraint(equalTo: page.topAnchor),
+            pageDrop.leadingAnchor.constraint(equalTo: page.leadingAnchor),
+            pageDrop.trailingAnchor.constraint(equalTo: page.trailingAnchor),
+            pageDrop.bottomAnchor.constraint(equalTo: page.bottomAnchor),
+
+            content.topAnchor.constraint(equalTo: pageDrop.topAnchor, constant: M),
+            content.leadingAnchor.constraint(equalTo: pageDrop.leadingAnchor, constant: M),
+            content.trailingAnchor.constraint(equalTo: pageDrop.trailingAnchor, constant: -M),
+            content.bottomAnchor.constraint(lessThanOrEqualTo: pageDrop.bottomAnchor, constant: -M),
+
+            topRow.widthAnchor.constraint(equalTo: content.widthAnchor),
+            filesHeader.widthAnchor.constraint(equalTo: content.widthAnchor),
+            filesSlot.widthAnchor.constraint(equalTo: content.widthAnchor),
+            browseView.widthAnchor.constraint(equalTo: content.widthAnchor),
+            dropView.widthAnchor.constraint(equalTo: filesSlot.widthAnchor),
+            reviewCard.widthAnchor.constraint(equalTo: filesSlot.widthAnchor),
+            dropView.heightAnchor.constraint(equalToConstant: 72),
 
             footerDivider.leadingAnchor.constraint(equalTo: root.leadingAnchor),
             footerDivider.trailingAnchor.constraint(equalTo: root.trailingAnchor),
@@ -194,51 +363,15 @@ final class ImportViewController: NSViewController {
 
             applyButton.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -M),
             applyButton.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -M),
-        ])
 
-        emptyStateConstraints = [
-            dropView.topAnchor.constraint(equalTo: root.topAnchor, constant: M),
-            dropView.bottomAnchor.constraint(equalTo: footerDivider.topAnchor, constant: -20),
-
-            pickButton.centerXAnchor.constraint(equalTo: dropView.centerXAnchor),
-            pickButton.topAnchor.constraint(equalTo: dropView.centerYAnchor, constant: 44),
-
-            statusLabel.topAnchor.constraint(equalTo: pickButton.bottomAnchor, constant: 8),
-            statusLabel.centerXAnchor.constraint(equalTo: dropView.centerXAnchor),
-
-            spinner.centerYAnchor.constraint(equalTo: pickButton.centerYAnchor),
-            spinner.leadingAnchor.constraint(equalTo: pickButton.trailingAnchor, constant: 12),
-        ]
-
-        reviewStateConstraints = [
-            addButton.topAnchor.constraint(equalTo: root.topAnchor, constant: M),
-            addButton.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -M),
-
-            reviewCaption.firstBaselineAnchor.constraint(equalTo: addButton.firstBaselineAnchor),
-            reviewCaption.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: M),
-
-            statusLabel.firstBaselineAnchor.constraint(equalTo: addButton.firstBaselineAnchor),
-            statusLabel.leadingAnchor.constraint(equalTo: reviewCaption.trailingAnchor, constant: 12),
-            statusLabel.trailingAnchor.constraint(lessThanOrEqualTo: addButton.leadingAnchor, constant: -12),
-
-            spinner.centerYAnchor.constraint(equalTo: addButton.centerYAnchor),
-            spinner.trailingAnchor.constraint(equalTo: addButton.leadingAnchor, constant: -8),
-
-            reviewCard.topAnchor.constraint(equalTo: addButton.bottomAnchor, constant: 12),
-            reviewCard.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: M),
-            reviewCard.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -M),
-            reviewCard.bottomAnchor.constraint(equalTo: footerDivider.topAnchor, constant: -20),
-        ]
-
-        successStateConstraints = [
             successView.centerXAnchor.constraint(equalTo: root.centerXAnchor),
             successView.centerYAnchor.constraint(equalTo: root.centerYAnchor, constant: -20),
             successView.leadingAnchor.constraint(greaterThanOrEqualTo: root.leadingAnchor, constant: M),
             successView.trailingAnchor.constraint(lessThanOrEqualTo: root.trailingAnchor, constant: -M),
-        ]
+        ])
 
-        setState(.empty)
         view = root
+        setState(.empty)
     }
 
     private func makeSuccessView() -> NSView {
@@ -275,9 +408,26 @@ final class ImportViewController: NSViewController {
 
     @objc private func successImportMore() { setState(.empty) }
 
+    // The confirmation has been up long enough: back to the normal page. The page fades
+    // in unless Reduce Motion is on.
+    private func autoClearSuccess() {
+        guard isShowingSuccess else { return }
+        setState(.empty)
+        guard !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else { return }
+        pageScroll.alphaValue = 0
+        applyButton.alphaValue = 0
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = 0.3
+            pageScroll.animator().alphaValue = 1
+            applyButton.animator().alphaValue = 1
+        }
+    }
+
     func pickZip() { pickZipAction() }
 
     @objc private func pickZipAction() {
+        guard !isBusy, !isFetching else { NSSound.beep(); return }
+        successClear.cancel()
         let panel = NSOpenPanel()
         panel.allowsMultipleSelection = true
         panel.canChooseDirectories = true
@@ -288,12 +438,17 @@ final class ImportViewController: NSViewController {
         }
     }
 
-    private func loadPlans(from urls: [URL]) {
-        guard !isBusy, !urls.isEmpty else { return }
+    private func loadPlans(from urls: [URL], removeAfterRead: Bool = false) {
+        // Temporary downloads must not outlive an early return.
+        let discard = {
+            if removeAfterRead { urls.forEach { try? FileManager.default.removeItem(at: $0) } }
+        }
+        guard !isBusy, !isFetching, !urls.isEmpty else { discard(); return }
+        successClear.cancel()
         let sources = urls.filter {
             ["zip", "lua"].contains($0.pathExtension.lowercased()) || $0.hasDirectoryPath
         }
-        guard !sources.isEmpty else { return }
+        guard !sources.isEmpty else { discard(); return }
 
         if items.isEmpty { ZipImporter.sweepStaleExtractDirs() }
 
@@ -321,6 +476,7 @@ final class ImportViewController: NSViewController {
                 } catch {
                     failures.append("\(src.lastPathComponent): \(error.localizedDescription)")
                 }
+                if removeAfterRead { try? FileManager.default.removeItem(at: src) }
             }
             self.setBusy(false, status: nil)
             if self.batchGeneration != generation {
@@ -339,11 +495,16 @@ final class ImportViewController: NSViewController {
             }
             items.append(plan)
         }
-        reviewTable.reloadData()
+        reloadReview()
         repushCachedArt()
         refreshActionBar()
         setState(items.isEmpty ? .empty : .review)
         resolveArt(for: plans)
+        // The review card is at the top of the page: show it, whatever the user was
+        // looking at below (a dropped file, a fetched ZIP).
+        if !plans.isEmpty { scrollToTop() }
+        // The user's next step is Import: don't leave Return stuck in a search field.
+        if searchEditing { view.window?.makeFirstResponder(nil) }
 
         let importable = items.filter { $0.isImportable }.count
         let skipped = items.count - importable
@@ -389,10 +550,8 @@ final class ImportViewController: NSViewController {
     private func setBusy(_ busy: Bool, status: String?) {
         isBusy = busy
         if busy { spinner.startAnimation(nil) } else { spinner.stopAnimation(nil) }
-        pickButton.isEnabled = !busy
-        dropView.isEnabled = !busy
-        if busy { applyButton.isEnabled = false }
-        sizeSlider.isEnabled = !busy
+        browser.setImporterBusy(busy)
+        refreshInputLock()
         if let status { setStatus(status, tint: .secondaryLabelColor); announce(status) }
     }
 
@@ -411,48 +570,56 @@ final class ImportViewController: NSViewController {
     private enum Pane { case empty, review, success }
 
     private func setState(_ newPane: Pane) {
+        let empty = newPane == .empty
         let review = newPane == .review
         let success = newPane == .success
+        let wasSuccess = isShowingSuccess
 
-        reviewCaption.isHidden = !review
+        // Any other state (a drop, a fetch, Import More, leaving the page) ends the
+        // confirmation's timer.
+        if !success { successClear.cancel() }
+        if success { view.window?.makeFirstResponder(nil) }
+        sectionCaption.stringValue = review ? "Review" : "Add Files"
+        pageScroll.alphaValue = 1
+        applyButton.alphaValue = 1
+        pageScroll.isHidden = success
+        dropView.isHidden = !empty
         reviewCard.isHidden = !review
-        addButton.isHidden = !review
-        dropView.isHidden = !(newPane == .empty)
-        pickButton.isHidden = !(newPane == .empty)
         successView.isHidden = !success
         applyButton.isHidden = success
+        // Coming back from the confirmation, the page starts at its top again.
+        if wasSuccess && !success { scrollToTop() }
+    }
 
-        let apply = {
-            NSLayoutConstraint.deactivate(self.emptyStateConstraints
-                + self.reviewStateConstraints + self.successStateConstraints)
-            let set: [NSLayoutConstraint]
-            switch newPane {
-            case .empty:   set = self.emptyStateConstraints
-            case .review:  set = self.reviewStateConstraints
-            case .success: set = self.successStateConstraints
-            }
-            NSLayoutConstraint.activate(set)
-        }
+    private func scrollToTop() {
+        pageScroll.contentView.scroll(to: .zero)
+        pageScroll.reflectScrolledClipView(pageScroll.contentView)
+    }
 
-        guard isViewLoaded else { apply(); return }
+    // Dropped files, Choose Files and Import wait while files are being read
+    // or applied, or while a download is on its way to the review list.
+    private func refreshInputLock() {
+        let locked = isBusy || isFetching
+        pickButton.isEnabled = !locked
+        dropView.isEnabled = !locked
+        reviewCard.isEnabled = !locked
+        pageDrop.isEnabled = !locked
+        searchBar.isEnabled = !isFetching
+        refreshActionBar()
+    }
 
-        if NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
-            apply()
-            return
-        }
-        NSAnimationContext.runAnimationGroup { ctx in
-            ctx.duration = 0.22
-            ctx.allowsImplicitAnimation = true
-            apply()
-            view.layoutSubtreeIfNeeded()
-        }
+    // Return runs the search field's own action, or presses the focused game card.
+    // While either (or the /login code field) has the keyboard, the Import button gives
+    // up its Return shortcut, so Return can't trigger Import from there.
+    private func updateReturnShortcut() {
+        applyButton.keyEquivalent = (searchEditing || browserHoldsReturn) ? "" : "\r"
     }
 
     private func refreshActionBar() {
-        applyButton.isEnabled = items.contains { $0.isImportable } && !isBusy
+        applyButton.isEnabled = items.contains { $0.isImportable } && !isBusy && !isFetching
     }
 
-    private func showSuccess(games: Int, dlc: Int) {
+    func showSuccess(games: Int, dlc: Int) {
         let headline = "Imported \(games) game\(games == 1 ? "" : "s")"
         successTitle.stringValue = headline
         successTitle.setAccessibilityLabel(headline)
@@ -466,59 +633,114 @@ final class ImportViewController: NSViewController {
         setStatus("", tint: .secondaryLabelColor)
         setState(.success)
         announce(dlc > 0 ? "\(headline), \(dlc) DLC added" : headline)
+        // The confirmation clears itself after a few seconds.
+        successClear.schedule(after: successClearDelay) { [weak self] in
+            self?.autoClearSuccess()
+        }
     }
 
-    // MARK: list bottom-bar
+    // MARK: restart Steam
 
-    private func makeListBar() -> NSView {
-        sizeSlider = ResettableSlider()
-        let sizeGroup = makeSizeSliderBar(
-            slider: sizeSlider,
-            min: Self.minRowHeight, max: Self.maxRowHeight,
-            defaultValue: Self.defaultRowHeight,
-            currentValue: rowHeight,
-            accessibilityLabel: "Review row size")
-        sizeSlider.target = self
-        sizeSlider.action = #selector(sizeSliderChanged)
-
-        let spacer = NSView()
-        spacer.setContentHuggingPriority(.defaultLow, for: .horizontal)
-
-        let bar = NSStackView(views: [sizeGroup, spacer])
-        bar.orientation = .horizontal
-        bar.alignment = .centerY
-        bar.spacing = 6
-        bar.translatesAutoresizingMaskIntoConstraints = false
-        return bar
+    /// Whether to offer a Steam restart after importing `games`. Steam reads the new
+    /// games only at start-up, so the offer is made only when Steam is running; if it
+    /// isn't, its next launch picks them up.
+    /// T4: return false here when the dylib reports it applied the import live.
+    func shouldOfferRestart(after games: Int) -> Bool {
+        games > 0 && SteamLauncher.isSteamRunning()
     }
 
-    @objc private func sizeSliderChanged() {
-        let h = sizeSlider.snappedValue(min: Self.minRowHeight, max: Self.maxRowHeight,
-                                        snapDistance: Self.snapDistance)
-        guard h != rowHeight else { return }
-        applyRowHeight(h)
+    func showRestartBanner() {
+        // A restart under way owns the banner; a second import must not reset it.
+        guard !isRestartingSteam else { return }
+        restartResultClear.cancel()
+        hideBannerWhenSteamStops = true
+        restartBanner.setState(.offer)
+        setRestartBannerVisible(true)
+        announce(RestartSteamBanner.offerText)
+        startSteamWatch()
     }
 
-    private func applyRowHeight(_ h: CGFloat) {
-        rowHeight = h
-        reviewTable.rowHeight = rowHeight
+    func hideRestartBanner() {
+        restartResultClear.cancel()
+        steamWatch?.cancel()
+        steamWatch = nil
+        setRestartBannerVisible(false)
+    }
+
+    private func setRestartBannerVisible(_ visible: Bool) {
+        restartBanner.isHidden = !visible
+        scrollTopToRoot.isActive = !visible
+        scrollTopToBanner.isActive = visible
+    }
+
+    private func startSteamWatch() {
+        steamWatch?.cancel()
+        steamWatch = Task { [weak self] in
+            while !Task.isCancelled {
+                guard let interval = self?.steamWatchInterval else { return }
+                try? await Task.sleep(nanoseconds: UInt64(max(0.01, interval) * 1_000_000_000))
+                guard !Task.isCancelled, let self else { return }
+                self.hideBannerIfSteamStopped()
+            }
+        }
+    }
+
+    func hideBannerIfSteamStopped() {
+        guard isOfferingRestart, !isRestartingSteam, hideBannerWhenSteamStops,
+              !SteamLauncher.isSteamRunning() else { return }
+        hideRestartBanner()
+    }
+
+    private func restartSteam() {
+        guard !isRestartingSteam else { return }
+        isRestartingSteam = true
+        restartResultClear.cancel()
+        restartBanner.setState(.restarting)
+        announce(RestartSteamBanner.restartingText)
+        Task {
+            let result = await SteamLauncher.restart()
+            self.isRestartingSteam = false
+            self.finishRestart(result)
+        }
+    }
+
+    private func finishRestart(_ result: SteamRestartResult) {
+        switch result {
+        case .notRunning:
+            // Steam was closed by hand before the restart began: nothing left to offer.
+            hideRestartBanner()
+        case .restarted:
+            restartBanner.setState(.restarted)
+            announce(result.message)
+            restartResultClear.schedule(after: restartResultDelay) { [weak self] in
+                self?.hideRestartBanner()
+            }
+        case .didNotQuit, .launchFailed:
+            hideBannerWhenSteamStops = result == .didNotQuit
+            restartBanner.setState(.failed(result.message))
+            announce(result.message)
+        }
+    }
+
+    // MARK: review table sizing
+
+    // The table lives in the page scroll, not its own, so it is given the height of
+    // all its rows.
+    private func reloadReview() {
         reviewTable.reloadData()
-        repushCachedArt()
-        UserDefaults.standard.set(Double(rowHeight), forKey: Self.rowHeightDefaultsKey)
-    }
-
-    @objc private func useSizeInApps() {
-        UserDefaults.standard.set(Double(rowHeight), forKey: AppCardListView.rowHeightDefaultsKey)
-        NotificationCenter.default.post(name: AppCardListView.rowHeightChanged, object: nil)
+        reviewTableHeight.constant = items.isEmpty
+            ? 0 : reviewTable.rect(ofRow: items.count - 1).maxY
     }
 
     override func cancelOperation(_ sender: Any?) {
+        // A running fetch is cancelled first, then an open game closes, then the review clears.
+        if browser.handleEscape() { return }
         guard !isBusy, !items.isEmpty else { return }
         batchGeneration += 1
         for item in items { ZipImporter.cleanup(item.extractDir) }
         items.removeAll()
         reviewUndoManager.removeAllActions()
-        reviewTable.reloadData()
+        reloadReview()
         refreshActionBar()
         setState(.empty)
         setStatus("Cleared.", tint: .secondaryLabelColor)
@@ -559,15 +781,17 @@ final class ImportViewController: NSViewController {
                         }
                     }
                     self.onConfigChanged()
+                    self.browser.refreshLibraryIndicators()
 
                     let g = plans.count
                     self.batchGeneration += 1
                     for item in self.items { ZipImporter.cleanup(item.extractDir) }
                     self.items.removeAll()
                     self.reviewUndoManager.removeAllActions()
-                    self.reviewTable.reloadData()
+                    self.reloadReview()
                     self.refreshActionBar()
                     self.showSuccess(games: g, dlc: dlcTotal)
+                    if self.shouldOfferRestart(after: g) { self.showRestartBanner() }
                 } catch {
                     Task.detached { ZipImporter.removeCopiedManifests(allManifests) }
                     self.refreshActionBar()
@@ -614,7 +838,7 @@ final class ImportViewController: NSViewController {
     }
 
     private func reloadReviewKeepingArt() {
-        reviewTable.reloadData()
+        reloadReview()
         repushCachedArt()
         refreshActionBar()
         setState(items.isEmpty ? .empty : .review)
@@ -632,7 +856,6 @@ final class ImportViewController: NSViewController {
     @objc private func removeSelected() {
         removeRow(reviewTable.selectedRow)
     }
-
 }
 
 // MARK: - Review table data source / delegate
@@ -645,9 +868,9 @@ extension ImportViewController: NSTableViewDataSource, NSTableViewDelegate {
         guard row < items.count else { return nil }
         let item = items[row]
 
-        let id = GameReviewCell.reuseID(for: rowHeight)
+        let id = GameReviewCell.reuseID(for: Self.rowHeight)
         let cell = (tableView.makeView(withIdentifier: id, owner: self) as? GameReviewCell)
-            ?? GameReviewCell(identifier: id, rowHeight: rowHeight)
+            ?? GameReviewCell(identifier: id, rowHeight: Self.rowHeight)
         let cachedImage = item.mainAppID.flatMap { art.image(for: $0) }
         let cachedName = item.mainAppID.flatMap { art.name(for: $0) }
         cell.configure(
@@ -680,11 +903,6 @@ extension ImportViewController: NSMenuDelegate {
             remove.tag = row
             remove.target = self
             menu.addItem(remove)
-            menu.addItem(.separator())
         }
-        let match = NSMenuItem(title: "Use This Size in the Apps List",
-                               action: #selector(useSizeInApps), keyEquivalent: "")
-        match.target = self
-        menu.addItem(match)
     }
 }

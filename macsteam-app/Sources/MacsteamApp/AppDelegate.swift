@@ -17,8 +17,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         buildMenu()
 
         mainVC = MainViewController(store: store)
+        let defaultSize = Self.defaultContentSize()
         window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 820, height: 560),
+            contentRect: NSRect(origin: .zero, size: defaultSize),
             styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
             backing: .buffered, defer: false)
         window.title = appName
@@ -41,14 +42,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         window.toolbar = toolbar
         window.toolbarStyle = .unified
 
-        window.setFrameAutosaveName("MacsteamMainWindow.v2")
+        // v3: the default grew, so a frame saved at the old small size is not reused.
+        window.setFrameAutosaveName("MacsteamMainWindow.v3")
         if !window.setFrameUsingName(window.frameAutosaveName) {
-            window.setContentSize(NSSize(width: 820, height: 560))
+            window.setContentSize(defaultSize)
             window.center()
         }
 
         window.makeKeyAndOrderFront(nil)
     }
+
+    // 1120x760, kept within about 90% of the screen and never below the minimum size.
+    private static func defaultContentSize() -> NSSize {
+        let minSize = NSSize(width: 720, height: 480)
+        var size = NSSize(width: 1120, height: 760)
+        if let visible = (NSScreen.main ?? NSScreen.screens.first)?.visibleFrame {
+            size.width = min(size.width, (visible.width * 0.9).rounded(.down))
+            size.height = min(size.height, (visible.height * 0.9).rounded(.down))
+        }
+        return NSSize(width: max(size.width, minSize.width), height: max(size.height, minSize.height))
+    }
+
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 

@@ -16,6 +16,9 @@ final class ConfigViewController: NSViewController {
 
     private var appsCardList: AppCardListView?
 
+    /// Switches the sidebar to Steam Setup (the Play alert offers it).
+    var onOpenSteamSetup: (() -> Void)?
+
     enum Section: String, CaseIterable {
         case settings = "macSteam Settings"
         case apps = "Apps"
@@ -80,7 +83,6 @@ final class ConfigViewController: NSViewController {
 
     private func showDetail(for section: Section) {
         currentSection = section
-        appsCardList = nil
 
         detailContainer.subviews.forEach { $0.removeFromSuperview() }
 
@@ -92,12 +94,12 @@ final class ConfigViewController: NSViewController {
         content.translatesAutoresizingMaskIntoConstraints = false
 
         detailContainer.addSubview(content)
-        let m = Metrics.paneMargin
+        // Settings and Apps are page scrolls with their own margins, like Trending.
         NSLayoutConstraint.activate([
-            content.topAnchor.constraint(equalTo: detailContainer.topAnchor, constant: m),
-            content.leadingAnchor.constraint(equalTo: detailContainer.leadingAnchor, constant: m),
-            content.trailingAnchor.constraint(equalTo: detailContainer.trailingAnchor, constant: -m),
-            content.bottomAnchor.constraint(equalTo: detailContainer.bottomAnchor, constant: -m),
+            content.topAnchor.constraint(equalTo: detailContainer.topAnchor),
+            content.leadingAnchor.constraint(equalTo: detailContainer.leadingAnchor),
+            content.trailingAnchor.constraint(equalTo: detailContainer.trailingAnchor),
+            content.bottomAnchor.constraint(equalTo: detailContainer.bottomAnchor),
         ])
     }
 
@@ -110,11 +112,10 @@ final class ConfigViewController: NSViewController {
 
         let togglesCard = SettingsCard(rows: [
             SettingRow(title: "Hide What's New shelf",
-                       subtitle: nil,
+                       subtitle: "Removes the What's New shelf from the top of the Apps list.",
                        control: hideWhatsNewSwitch),
         ])
-
-        let generalHeader = settingsGroupLabel("General")
+        let generalGroup = makeSettingsGroup(caption: "General", card: togglesCard)
 
         // Updates section
         let updater = UpdaterManager.shared
@@ -135,46 +136,21 @@ final class ConfigViewController: NSViewController {
 
         let updatesCard = SettingsCard(rows: [
             SettingRow(title: "Automatically check for updates",
-                       subtitle: nil,
+                       subtitle: "macSteam+ looks for a new version in the background and offers to install it.",
                        control: autoSwitch),
             SettingRow(title: "Check for Updates",
-                       subtitle: nil,
+                       subtitle: "Look for a new version of macSteam+ right now.",
                        control: btn),
         ])
-
-        let updatesHeader = settingsGroupLabel("Updates")
+        let updatesGroup = makeSettingsGroup(caption: "Updates", card: updatesCard)
 
         updaterSub = updater.$canCheckForUpdates
             .receive(on: DispatchQueue.main)
             .sink { [weak self] can in self?.checkUpdateButton?.isEnabled = can }
 
-        let stack = NSStackView(views: [generalHeader, togglesCard, updatesHeader, updatesCard])
-        stack.orientation = .vertical
-        stack.alignment = .leading
-        stack.spacing = 6
-        stack.setCustomSpacing(6, after: generalHeader)
-        stack.setCustomSpacing(20, after: togglesCard)
-        stack.setCustomSpacing(6, after: updatesHeader)
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        togglesCard.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
-        updatesCard.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
+        let accountSection = LuaToolsAccountSection()
 
-        let root = NSView()
-        root.translatesAutoresizingMaskIntoConstraints = false
-        root.addSubview(stack)
-        let m = Metrics.paneMargin
-        let maxWidth = stack.widthAnchor.constraint(lessThanOrEqualToConstant: Metrics.formColumnWidth)
-        let wantWidth = stack.widthAnchor.constraint(equalToConstant: Metrics.formColumnWidth)
-        wantWidth.priority = .defaultHigh
-        NSLayoutConstraint.activate([
-            stack.centerYAnchor.constraint(equalTo: root.centerYAnchor),
-            stack.centerXAnchor.constraint(equalTo: root.centerXAnchor),
-            stack.leadingAnchor.constraint(greaterThanOrEqualTo: root.leadingAnchor, constant: m),
-            stack.trailingAnchor.constraint(lessThanOrEqualTo: root.trailingAnchor, constant: -m),
-            maxWidth,
-            wantWidth,
-        ])
-        return root
+        return makeSettingsPage(sections: [generalGroup, accountSection, updatesGroup])
     }
 
     @objc private func settingsChanged() {
@@ -192,7 +168,13 @@ final class ConfigViewController: NSViewController {
     // MARK: Apps detail (Steam game cards)
 
     private func buildAppsDetail() -> NSView {
+        // Kept between visits so the art and names don't reload each time.
+        if let list = appsCardList {
+            list.refresh()
+            return list
+        }
         let list = AppCardListView(store: store)
+        list.onOpenSteamSetup = { [weak self] in self?.onOpenSteamSetup?() }
         list.performRemoval = { [weak self] ids in
             guard let self else { return false }
             var ok = true
@@ -212,6 +194,12 @@ final class ConfigViewController: NSViewController {
                     informative: "This removes the game and its DLC from the macSteam "
                         + "configuration. macSteam will no longer unlock the title.")
             }
+            if removed.count > 3 {
+                return self.confirmDestructive(
+                    "Remove \(removed.count) titles?",
+                    informative: "This removes \(removed.count) titles from the macSteam "
+                        + "configuration. macSteam will no longer unlock them.")
+            }
             let names = ListFormatter.localizedString(
                 byJoining: removed.map { list.displayName(for: $0) })
             let titleNoun = removed.count > 1 ? "these titles" : "the title"
@@ -221,7 +209,7 @@ final class ConfigViewController: NSViewController {
                     + "macSteam will no longer unlock \(titleNoun).")
         }
         appsCardList = list
-        return list.listView
+        return list
     }
 
 }
