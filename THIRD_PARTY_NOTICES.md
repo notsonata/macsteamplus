@@ -31,7 +31,3 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
-
-## Not bundled
-
-Steamless (https://github.com/atom0s/Steamless) is not included in macSteam+. The app downloads a pinned release from GitHub when you first use it, so Steamless's own license applies to that copy.

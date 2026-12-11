@@ -9,12 +9,10 @@ final class MainViewController: NSSplitViewController {
     private var importVC: ImportViewController!
     private var configVC: ConfigViewController!
     private var steamSetupVC: SteamSetupViewController!
-    private var windowsToolsVC: WindowsToolsViewController!
 
     enum Item: Equatable {
         case steamSetup
         case importZip
-        case windowsTools
         case config(ConfigViewController.Section)
     }
 
@@ -35,14 +33,12 @@ final class MainViewController: NSSplitViewController {
         // The Play alert on the Apps page can send the user to Steam Setup.
         configVC.onOpenSteamSetup = { [weak self] in self?.sidebarVC.select(.steamSetup) }
         steamSetupVC = SteamSetupViewController()
-        windowsToolsVC = WindowsToolsViewController()
 
         detailContainerVC = NSViewController()
         detailContainerVC.view = NSView()
         detailContainerVC.addChild(steamSetupVC)
         detailContainerVC.addChild(importVC)
         detailContainerVC.addChild(configVC)
-        detailContainerVC.addChild(windowsToolsVC)
 
         sidebarVC = SidebarViewController(onSelect: { [weak self] item in
             self?.show(item)
@@ -81,9 +77,6 @@ final class MainViewController: NSSplitViewController {
         case .importZip:
             child = importVC
             title = "Import Apps"
-        case .windowsTools:
-            child = windowsToolsVC
-            title = "Windows Game Tools"
         case .config(let section):
             configVC.select(section: section)
             child = configVC
