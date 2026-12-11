@@ -12,7 +12,7 @@ on:
 
 jobs:
   release:
-    runs-on: macos-15
+    runs-on: macos-26  # the app uses macOS 26 (Liquid Glass) APIs; needs the macOS 26 SDK
     permissions:
       contents: write
     concurrency: release
