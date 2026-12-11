@@ -5,6 +5,18 @@
     <description>Most recent changes for macSteam+.</description>
     <language>en</language>
     <item>
+      <title>Version 1.1.0-plus</title>
+      <pubDate>Fri, 11 Dec 2026 06:14:04 GMT</pubDate>
+      <sparkle:version>16</sparkle:version>
+      <sparkle:shortVersionString>1.1.0-plus</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[<ul><li>Find and add games inside the app: search Steam or browse Trending (Top Sellers, Most Played, New Releases, Specials), with a page for every game showing artwork, details, tags, price, Metacritic score and screenshots.</li><li>LuaTools built in: fetch from its free sources, or sign in with Discord or a /login code for more. You stay signed in.</li><li>&quot;In Library&quot; and &quot;In Review&quot; badges, so you don&#x27;t add a game twice.</li><li>After an import, a banner offers to restart Steam so your new games show up.</li><li>New Apps page: a grid of your games with install status (external drives included), Play and Install buttons, and DLC management.</li><li>Steam Setup: installing, updating and repairing on one page, with status at a glance.</li><li>Games you&#x27;ve added stay unlocked if Steam reconnects while it&#x27;s running.</li><li>Works with NotProton (see the README).</li><li>Fresh look: Liquid Glass buttons, softer cards, a larger window and a redesigned Settings page.</li></ul>]]></description>
+      <enclosure url="https://github.com/notsonata/macsteamplus/releases/download/v1.1.0-plus/macSteam-1.1.0-plus.dmg"
+                 type="application/octet-stream"
+                 sparkle:edSignature="IhaZli4QHbFFz5pBKR2O0pdBKBmEa2prPVVrvqxPiIwyXAZcjSNuG5sDRWWJEWL+EqtH2qbZmgH1Ccr8/PsYAQ=="
+                 length="2994701" />
+    </item>
+    <item>
       <title>Version 1.0.0-plus</title>
       <pubDate>Thu, 10 Dec 2026 15:36:00 +0000</pubDate>
       <sparkle:version>15</sparkle:version>
