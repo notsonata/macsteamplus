@@ -5,6 +5,18 @@
     <description>Most recent changes for macSteam+.</description>
     <language>en</language>
     <item>
+      <title>Version 1.1.2-plus</title>
+      <pubDate>Fri, 18 Dec 2026 16:55:17 GMT</pubDate>
+      <sparkle:version>18</sparkle:version>
+      <sparkle:shortVersionString>1.1.2-plus</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[<ul><li>Cleaner app icon on macOS 26 and later: it now fills its rounded square like other apps, without a light border around it, and follows the Dock&#x27;s dark, clear and tinted icon styles.</li></ul>]]></description>
+      <enclosure url="https://github.com/notsonata/macsteamplus/releases/download/v1.1.2-plus/macSteam-1.1.2-plus.dmg"
+                 type="application/octet-stream"
+                 sparkle:edSignature="8di9GNt1s7/KwAnZ3guo90CV2B5xv9rmnnGt56sesOYPC+fOFf/IM0LkfSSrFSdW80qK+nsbRbfvSMyhCXYOCg=="
+                 length="3608132" />
+    </item>
+    <item>
       <title>Version 1.1.1-plus</title>
       <pubDate>Fri, 11 Dec 2026 12:19:46 GMT</pubDate>
       <sparkle:version>17</sparkle:version>
