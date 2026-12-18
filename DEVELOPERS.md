@@ -65,6 +65,10 @@ The version and build number live in `src/version.h`.
 
 Building the app needs Xcode 26 or later (the macOS 26 SDK), because it uses the Liquid Glass APIs. With an older SDK it doesn't compile. `make test` runs the C probes in `probes/` and the app's Swift tests.
 
+The app icon's source is `macsteam-app/AppIcon.icon`, an Icon Composer file. `make_app.sh` and the Xcode project compile it with `actool` into `Assets.car`, which macOS 26 and later show, plus an `.icns` for older macOS. Don't go back to a hand-drawn `.icns`: macOS 26 shrank the old one onto a light plate, because its rounded square didn't match Apple's shape. `AppIcon.svg` is the same art, used by the README. Change both together.
+
+`Macsteam.xcodeproj` is generated from `project.yml` by [XcodeGen](https://github.com/yonaskolb/XcodeGen) 2.45.1 or later (older versions add the icon's files one by one instead of as an icon). Edit `project.yml`, then run `xcodegen generate` from the repo root. Don't edit the project in Xcode. `project.yml` repeats the version and build number from `src/version.h`, but `scripts/release.sh` only updates `version.h`. Update `project.yml` to match when you release.
+
 If you rebuild often, run `scripts/setup-local-signing.sh` once. It creates a self-signed signing identity in its own keychain under `~/Library/Application Support/macSteam-dev/`, and `make_app.sh` then signs local builds with it. macOS keeps the Keychain and external-drive permissions across rebuilds instead of asking again after each one. Releases are always signed ad hoc. Delete that folder to undo it.
 
 ## Releasing

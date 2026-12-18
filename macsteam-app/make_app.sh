@@ -7,11 +7,7 @@ cd "$(dirname "$0")"
 APP="macSteam+.app"
 BIN_NAME="MacsteamApp"
 BUNDLE_ID="com.macsteam.app"
-ICON_SRC="AppIcon.icns"
-
-if [ ! -f "$ICON_SRC" ]; then
-    swift make_icon.swift
-fi
+ICON_SRC="AppIcon.icon"
 
 # Version and build number come from src/version.h.
 MS_VERSION=$(sed -n 's/.*MACSTEAM_VERSION[[:space:]]*"\(.*\)".*/\1/p' ../src/version.h)
@@ -24,7 +20,10 @@ fi
 # Record the real SDK version in the binary. SwiftPM otherwise stamps the
 # deployment target (13.0) as the SDK, and AppKit then runs the app in
 # compatibility mode: no Liquid Glass, opaque title bars, hard dividers.
-SDK_VERSION=$(xcrun --show-sdk-version)
+# Name Xcode's macOS SDK for the build and the stamp: plain `xcrun --show-sdk-*`
+# can pick the Command Line Tools SDK, which a newer Xcode's xcodebuild can't read.
+export SDKROOT="${SDKROOT:-$(xcrun --sdk macosx --show-sdk-path)}"
+SDK_VERSION=$(xcrun --sdk "$SDKROOT" --show-sdk-version)
 swift build -c release \
     -Xlinker -platform_version -Xlinker macos -Xlinker 13.0 -Xlinker "$SDK_VERSION"
 
@@ -35,7 +34,26 @@ mkdir -p "$APP/Contents/Frameworks"
 
 cp ".build/release/$BIN_NAME" "$APP/Contents/MacOS/$BIN_NAME"
 install_name_tool -add_rpath @executable_path/../Frameworks "$APP/Contents/MacOS/$BIN_NAME"
-cp "$ICON_SRC" "$APP/Contents/Resources/AppIcon.icns"
+# Compile the Icon Composer icon: Assets.car is what macOS 26 and later show, and
+# AppIcon.icns is the fallback for older macOS. With only the old hand-drawn .icns,
+# macOS 26 shrank the icon onto a light plate. actool needs absolute paths (its
+# helper resolves relative ones elsewhere) and can exit 0 even when it fails, so
+# check its status and output files, and show its report (written to stdout).
+ICON_PLIST=$(mktemp -t macsteam-icon)
+ACTOOL_STATUS=0
+ACTOOL_LOG=$(xcrun actool "$PWD/$ICON_SRC" --compile "$PWD/$APP/Contents/Resources" \
+    --output-partial-info-plist "$ICON_PLIST" \
+    --app-icon AppIcon --platform macosx --target-device mac \
+    --minimum-deployment-target 13.0 --enable-on-demand-resources NO \
+    --development-region en --output-format human-readable-text \
+    --errors --warnings) || ACTOOL_STATUS=$?
+rm -f "$ICON_PLIST"
+if [ "$ACTOOL_STATUS" -ne 0 ] || [ ! -f "$APP/Contents/Resources/Assets.car" ] \
+    || [ ! -f "$APP/Contents/Resources/AppIcon.icns" ]; then
+    printf '%s\n' "$ACTOOL_LOG" >&2
+    echo "error: actool did not compile $ICON_SRC (needs Xcode 26 or later)" >&2
+    exit 1
+fi
 cp ../THIRD_PARTY_NOTICES.md "$APP/Contents/Resources/THIRD_PARTY_NOTICES.md"
 
 # Built by the top-level Makefile (make rebuild).
@@ -64,6 +82,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <key>CFBundleIdentifier</key>      <string>$BUNDLE_ID</string>
     <key>CFBundleExecutable</key>      <string>$BIN_NAME</string>
     <key>CFBundleIconFile</key>        <string>AppIcon</string>
+    <key>CFBundleIconName</key>        <string>AppIcon</string>
     <key>CFBundlePackageType</key>     <string>APPL</string>
     <key>CFBundleShortVersionString</key> <string>$MS_VERSION</string>
     <key>CFBundleVersion</key>         <string>$MS_BUILD</string>

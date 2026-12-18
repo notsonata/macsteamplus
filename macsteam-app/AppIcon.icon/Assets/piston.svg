@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1272.54" height="1272.54" viewBox="0 0 512 512">
+<!-- The piston from AppIcon.svg, in the same coordinates. Its tile (50 to 462) spans
+     the 1024-point icon canvas, so the 512-unit view box is drawn 1272.54 points wide. -->
+<path d="M 246.66 185.27 A 88 88 0 1 1 346.25 283.14 C 335.36 284.67 329.12 287.60 320 294 L 263 334 C 256.45 338.60 253.33 340.62 252.84 347.60 A 66 66 0 1 1 180.10 277.36 C 186.07 276.73 190.41 275.25 196 267 L 236 208 C 241.59 199.76 245.69 193.21 246.66 185.27 Z M 393 196 A 59 59 0 1 0 275 196 A 59 59 0 1 0 393 196 Z M 236 343 A 49 49 0 1 0 138 343 A 49 49 0 1 0 236 343 Z" fill="#F1F6FC" fill-rule="evenodd"/>
+<path d="M 30 238 C 91 258 146 289 198.72 309.82 A 36 36 0 0 1 173.28 377.18 C 116 355 65 332 30 320 Z" fill="#F1F6FC"/>
+</svg>

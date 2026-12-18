@@ -2,6 +2,10 @@
 
 Release notes for each macSteam+ version. Lines starting with "- " become the bullets in the Sparkle update window.
 
+## 1.1.2-plus
+
+- Cleaner app icon on macOS 26 and later: it now fills its rounded square like other apps, without a light border around it, and follows the Dock's dark, clear and tinted icon styles.
+
 ## 1.1.1-plus
 
 - Third-party DRM indicators: games whose Steam store page lists Denuvo, other third-party DRM (such as the EA app or The Enigma Protector), or required external accounts now show badges and notices in game details, above Fetch, and in the Import review list.

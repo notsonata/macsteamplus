@@ -25,6 +25,8 @@ targets:
       gatherCoverageData: false
     sources:
       - path: macsteam-app/Sources/MacsteamApp
+      - path: macsteam-app/AppIcon.icon
+        buildPhase: resources
     dependencies:
       - target: macsteam-dylib
       - package: Sparkle
@@ -36,9 +38,10 @@ targets:
         CFBundleIdentifier: com.macsteam.app
         CFBundleExecutable: MacsteamApp
         CFBundleIconFile: AppIcon
+        CFBundleIconName: AppIcon
         CFBundlePackageType: APPL
-        CFBundleShortVersionString: "1.1.0-plus"
-        CFBundleVersion: "16"
+        CFBundleShortVersionString: "1.1.2-plus"
+        CFBundleVersion: "18"
         LSMinimumSystemVersion: "13.0"
         LSApplicationCategoryType: public.app-category.utilities
         NSHumanReadableCopyright: "© 2026 Selectively11"
@@ -57,11 +60,11 @@ targets:
         PRODUCT_MODULE_NAME: MacsteamApp
         EXECUTABLE_NAME: MacsteamApp
         GENERATE_INFOPLIST_FILE: NO
-        MARKETING_VERSION: "1.1.0-plus"
-        CURRENT_PROJECT_VERSION: "16"
-        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+        MARKETING_VERSION: "1.1.2-plus"
+        CURRENT_PROJECT_VERSION: "18"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     postCompileScripts:
-      - name: "Embed payload, signatures, and icon"
+      - name: "Embed payload and signatures"
         basedOnDependencyAnalysis: false
         script: |
           set -euo pipefail
@@ -86,13 +89,6 @@ targets:
             echo "warning: $SIG_SRC missing -- hooks won't resolve without signatures" >&2
           fi
 
-          ICON_SRC="$SRCROOT/macsteam-app/AppIcon.icns"
-          if [ -f "$ICON_SRC" ]; then
-            cp "$ICON_SRC" "$RES_DIR/AppIcon.icns"
-          else
-            echo "warning: $ICON_SRC missing -- run make_app.sh once to generate it" >&2
-          fi
-
   macsteam-dylib:
     type: ""
     platform: macOS
@@ -101,7 +97,7 @@ targets:
         buildPhase: none
       - path: scripts
         buildPhase: none
-      - path: tests
+      - path: probes
         buildPhase: none
       - path: Makefile
         buildPhase: none

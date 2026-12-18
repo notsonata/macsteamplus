@@ -10,31 +10,53 @@
 		071881A12021FB821F1BC8C4 /* SteamStoreClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = B22A1DE83F5FBF0A4004D88D /* SteamStoreClient.swift */; };
 		0ADB1C9603F44951D9F03C48 /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA713A95B53A14A4E5B8077A /* DesignSystem.swift */; };
 		0B2BC150C8706A443968C56D /* StepFailure.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CD6F01B3FC167D2E4913CBA /* StepFailure.swift */; };
+		0C291FC36DF37DBF4E4D19C0 /* NotProtonStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21126E13BC7F69EC0D2FF9A5 /* NotProtonStatus.swift */; };
 		0DE826FCF7922BF50EBFAE0C /* MainViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C3B1CF8DCCC7E041C9A699D /* MainViewController.swift */; };
 		0DF2544A2A562E04F001C975 /* PackageServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF10CE7907305E518E936622 /* PackageServer.swift */; };
 		11F50264AF1768A2596E5D58 /* GameReviewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBFF5425A91A8227C1E5C649 /* GameReviewCell.swift */; };
 		1594B0225BA15CD36DD86019 /* ZipImporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 662D8C8E389091E1FEBC0285 /* ZipImporter.swift */; };
 		16D29F8D4E92296162760498 /* UpdaterManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B35049B5E0AC70E90976A8E /* UpdaterManager.swift */; };
 		1ED97326E624D8DF11E97EA8 /* SteamBundleInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC29ED53A77D88C3772FE750 /* SteamBundleInstaller.swift */; };
+		2007287BFF0184482531532D /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20AC3E66342396D0F89FDA84 /* KeychainStore.swift */; };
+		259A61F35D83BDED0308955B /* PageScroll.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51936C5DCE06097CB2BCDDA1 /* PageScroll.swift */; };
 		278FDA572C9F5AAC5B46DB17 /* AppCardListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 189DFCF8994448D9223DF875 /* AppCardListView.swift */; };
 		39477E154A03C89EF9EA5042 /* Paths.swift in Sources */ = {isa = PBXBuildFile; fileRef = F69E282893128DA01594B4FF /* Paths.swift */; };
 		4938DA2825326DF3B304C5C4 /* (null) in Resources */ = {isa = PBXBuildFile; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		4F77223A6B45AB29AD76B586 /* PackageFetcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51154C606410C8B19556C18D /* PackageFetcher.swift */; };
+		4F80F6C47035A77FE2820427 /* GameBrowserViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 904ED9FA539D792C529D04ED /* GameBrowserViewController.swift */; };
+		541BD500D8D563CC1256A502 /* GamePreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31E7671D31943ED2A3C8A3CC /* GamePreviewView.swift */; };
+		5C17576DF7DC377A8BBFAA3F /* ImageViewer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4345EDC9A1751D71AE90D6BC /* ImageViewer.swift */; };
 		5DC5B2939C7FB74A8655B606 /* Subprocess.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17110BF276D8FFBDC908BC32 /* Subprocess.swift */; };
+		816931C4E929CFAABE31F97D /* LuaToolsFetchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE802E3DD600DF00F68F8120 /* LuaToolsFetchView.swift */; };
+		842337AF9B9AEE33C052ACDA /* AppCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF105B918551F46499F6FCD9 /* AppCardView.swift */; };
+		859BB57D93A2197F6476AA52 /* LuaToolsSignIn.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E197B8A81E7C1872AA55628 /* LuaToolsSignIn.swift */; };
+		8813F853E8332A05F40865E9 /* StoreViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FB25A0A551D503B420B8054 /* StoreViews.swift */; };
+		88FAA105A00513967F0CF343 /* LogExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D399C293C979532A2A29C8F /* LogExporter.swift */; };
+		899400F1BDC12648BCDA9A22 /* GameSearchBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 235EBF1F1D5060FDF6137810 /* GameSearchBar.swift */; };
+		8C4CA88961A9480815FAB77A /* LuaToolsAccountSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A806A528C47A813B782BF45 /* LuaToolsAccountSettings.swift */; };
 		90A4D190A38226018B3C7EC6 /* MacsteamConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = F725E77B4613A570D32F59FF /* MacsteamConfig.swift */; };
 		95CB2D4FD35820C8E0BDEAF1 /* ConfigStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 903CE5FAC2DFF34ABE9C992A /* ConfigStore.swift */; };
 		9B3724786DA3F6A0A5680A1D /* SteamInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D7294804272AFFDEF86E5EF /* SteamInstaller.swift */; };
-		9CE8261F20C2725124C794A6 /* RepairViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED9C4BCECFB3EEEE8981243C /* RepairViewController.swift */; };
 		B4DD3956CFABEFD36653E4B4 /* ConfigViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB775E8332709FBB761A68AB /* ConfigViewController.swift */; };
+		B8DBD66FA7CEDF1776A1DAD3 /* AppDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C32E4EA0409B38049E63054 /* AppDetailView.swift */; };
 		BAB300C772084F35C44A0525 /* ImportViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1035A226D59181C9B97FB634 /* ImportViewController.swift */; };
 		BEC5A3D01AC72E63330D7BA4 /* ImportDropViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1A8858DD3858C37AD23F2A9 /* ImportDropViews.swift */; };
+		C6642514BD94FCBB20C82E45 /* RestartSteamBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F57486D3BB751D875B63407 /* RestartSteamBanner.swift */; };
 		C6A06F1BBC9BE4EAF106ECB3 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 41172064FBD70D28840A9DE0 /* Sparkle */; };
 		C6C8555768D5266BC25C3C6A /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AF53423D1C5852034F7E2BD /* AppDelegate.swift */; };
-		CB9548875259704AEBC19330 /* InstallViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA329D034FBD1F6A47EF2FB0 /* InstallViewController.swift */; };
+		C7F7B5B118B2DD6847A4BFEC /* SteamStoreModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3E53551DD7308837F4F6DFB /* SteamStoreModels.swift */; };
+		CE3D52DF7355103E5C8F0665 /* LuaToolsClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42D0A59A3AE0001FEA3E8B1D /* LuaToolsClient.swift */; };
 		D3ACBC8F91B77713DFE52F88 /* SidebarViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 752BE70E2EB8396C53E8B095 /* SidebarViewController.swift */; };
+		D8394F822D4910220E0751C2 /* DelayedAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB10775CF76EC60E7055220D /* DelayedAction.swift */; };
+		DAEEC969A184F44807E87964 /* LibraryStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9FCCB9DE542BD2328D84E9F /* LibraryStatus.swift */; };
+		DC9606F914F0D0FBAED00F0F /* SteamLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9466B14CB40CC5850A200121 /* SteamLibrary.swift */; };
 		DDDFEB13CFE7D84D5538AE7A /* MacCrab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 278D608A4C94651FCD5CC9D3 /* MacCrab.swift */; };
 		E329E1FDCD5BA91A8A9D9B66 /* LuaManifest.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD4C5C7602D5BB11A2FDECF9 /* LuaManifest.swift */; };
+		E53DA0DEC99539247635E76E /* SteamSetupViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7AB311EDB36C7433E06A769 /* SteamSetupViewController.swift */; };
 		E72923A58804C575A1EE3A08 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8D0BD68B24BA51E2A42FDE9 /* main.swift */; };
+		F826C432149F66A5474D5D12 /* LuaToolsAuth.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB032AE615C6C29ABDB7E436 /* LuaToolsAuth.swift */; };
+		F880F316278B5A2197276E7C /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 620C253C311F24BE1461C9B0 /* AppIcon.icon */; };
+		FBF1AE062A589AE930F96564 /* LoopbackCallbackServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05AA388C47691A1B0E171C4A /* LoopbackCallbackServer.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -50,23 +72,26 @@
 /* Begin PBXFileReference section */
 		02BA9FF4940B7DBD215F9019 /* file.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = file.h; sourceTree = "<group>"; };
 		03DBFA78B30C32CEED2B9425 /* steam_types.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = steam_types.h; sourceTree = "<group>"; };
+		05AA388C47691A1B0E171C4A /* LoopbackCallbackServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoopbackCallbackServer.swift; sourceTree = "<group>"; };
 		0775B2763552EDCF91EA2E8B /* ticket.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ticket.h; sourceTree = "<group>"; };
 		0AF53423D1C5852034F7E2BD /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		0B35049B5E0AC70E90976A8E /* UpdaterManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdaterManager.swift; sourceTree = "<group>"; };
 		0EFE126F003AF49D8F282503 /* stats_cache.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = stats_cache.h; sourceTree = "<group>"; };
 		1035A226D59181C9B97FB634 /* ImportViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportViewController.swift; sourceTree = "<group>"; };
-		10FC707F93D1015261FAECA4 /* stats_resolve_probe.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = stats_resolve_probe.c; sourceTree = "<group>"; };
 		17110BF276D8FFBDC908BC32 /* Subprocess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Subprocess.swift; sourceTree = "<group>"; };
 		189DFCF8994448D9223DF875 /* AppCardListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppCardListView.swift; sourceTree = "<group>"; };
-		1D804E349E9128911B8DCECD /* anchor_probe.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = anchor_probe.c; sourceTree = "<group>"; };
+		20AC3E66342396D0F89FDA84 /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
+		21126E13BC7F69EC0D2FF9A5 /* NotProtonStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotProtonStatus.swift; sourceTree = "<group>"; };
+		213256179BA1E42C6AF731EB /* setup-local-signing.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "setup-local-signing.sh"; sourceTree = "<group>"; };
+		235EBF1F1D5060FDF6137810 /* GameSearchBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameSearchBar.swift; sourceTree = "<group>"; };
 		2487A27F2C4BDD0139EDDFBD /* config.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = config.h; sourceTree = "<group>"; };
 		2788DAF13536E636F2944149 /* sigdb.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = sigdb.c; sourceTree = "<group>"; };
 		278D608A4C94651FCD5CC9D3 /* MacCrab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacCrab.swift; sourceTree = "<group>"; };
-		2B336303B6593BA24509A30F /* webpatch_probe.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = webpatch_probe.c; sourceTree = "<group>"; };
 		2CD26FB6DE970B37485791AE /* dlc.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = dlc.h; sourceTree = "<group>"; };
 		2D7C6B2A0D65DD618507FCE7 /* constants.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = constants.h; sourceTree = "<group>"; };
 		2D7F06564A6033FF0E165D7E /* stats_cache.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = stats_cache.c; sourceTree = "<group>"; };
 		30EE0F4DB320C0B76472FD41 /* hook_relaunch.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = hook_relaunch.c; sourceTree = "<group>"; };
+		31E7671D31943ED2A3C8A3CC /* GamePreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GamePreviewView.swift; sourceTree = "<group>"; };
 		339A17D85D89AFF61296E614 /* spawn_client.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = spawn_client.c; sourceTree = "<group>"; };
 		39606594953D55CF4263DAD1 /* license.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = license.c; sourceTree = "<group>"; };
 		39C1855AC1CD43DCD949A38E /* build.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = build.sh; sourceTree = "<group>"; };
@@ -77,19 +102,33 @@
 		40E7147BBCD4C025DFC6E388 /* aob.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = aob.c; sourceTree = "<group>"; };
 		410992EEE19CD5F8217DC79C /* session.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = session.h; sourceTree = "<group>"; };
 		42032FC37947D4B92DC12DE3 /* anchor.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = anchor.h; sourceTree = "<group>"; };
+		42D0A59A3AE0001FEA3E8B1D /* LuaToolsClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LuaToolsClient.swift; sourceTree = "<group>"; };
+		4345EDC9A1751D71AE90D6BC /* ImageViewer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageViewer.swift; sourceTree = "<group>"; };
 		444544E27FB73F0EC92152D6 /* license.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = license.h; sourceTree = "<group>"; };
+		45360B6174775835A6AF8140 /* license_merge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = license_merge.h; sourceTree = "<group>"; };
 		4C3B1CF8DCCC7E041C9A699D /* MainViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainViewController.swift; sourceTree = "<group>"; };
+		4E197B8A81E7C1872AA55628 /* LuaToolsSignIn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LuaToolsSignIn.swift; sourceTree = "<group>"; };
+		4F57486D3BB751D875B63407 /* RestartSteamBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestartSteamBanner.swift; sourceTree = "<group>"; };
 		51154C606410C8B19556C18D /* PackageFetcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackageFetcher.swift; sourceTree = "<group>"; };
+		51936C5DCE06097CB2BCDDA1 /* PageScroll.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PageScroll.swift; sourceTree = "<group>"; };
 		5C9E3BC3BDCAEA4BAEF59196 /* ticket.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = ticket.c; sourceTree = "<group>"; };
+		5F78666F7E9EA598407817EA /* relaunch_env.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = relaunch_env.h; sourceTree = "<group>"; };
 		61BD281B836872479CC6B551 /* resolver.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = resolver.c; sourceTree = "<group>"; };
+		620C253C311F24BE1461C9B0 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		662D8C8E389091E1FEBC0285 /* ZipImporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZipImporter.swift; sourceTree = "<group>"; };
 		6B16D30717088C3E7124605C /* schema_owners.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = schema_owners.h; sourceTree = "<group>"; };
+		6D0434EB546FBDF914CD9715 /* license_merge_probe.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = license_merge_probe.c; sourceTree = "<group>"; };
+		6D399C293C979532A2A29C8F /* LogExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogExporter.swift; sourceTree = "<group>"; };
 		6D7294804272AFFDEF86E5EF /* SteamInstaller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SteamInstaller.swift; sourceTree = "<group>"; };
 		6EC79EE1F594D370DF523B99 /* Macsteam.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Macsteam.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		6FB25A0A551D503B420B8054 /* StoreViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreViews.swift; sourceTree = "<group>"; };
 		716AF125EC92645AB01189FE /* reconcile.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = reconcile.h; sourceTree = "<group>"; };
 		74E9ACDE1B9955409A96B76A /* depot.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = depot.h; sourceTree = "<group>"; };
 		752BE70E2EB8396C53E8B095 /* SidebarViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarViewController.swift; sourceTree = "<group>"; };
-		7D14C720EFDA44E4E3972527 /* config_probe.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = config_probe.c; sourceTree = "<group>"; };
+		76A2388646B6DF8412ABDBAE /* appinfo.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = appinfo.h; sourceTree = "<group>"; };
+		787173FC1DF2CCF82A516CBB /* relaunch_env_probe.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = relaunch_env_probe.c; sourceTree = "<group>"; };
+		7A806A528C47A813B782BF45 /* LuaToolsAccountSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LuaToolsAccountSettings.swift; sourceTree = "<group>"; };
+		8352BAB2238BAEBBF4C2A19C /* release.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = release.sh; sourceTree = "<group>"; };
 		837AF12554001F72AB3C3060 /* dlc.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = dlc.c; sourceTree = "<group>"; };
 		86592EA528C00BD6EBE651D3 /* hook_whatsnew.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = hook_whatsnew.c; sourceTree = "<group>"; };
 		876F1575738BDC963F4B010F /* hook_depot.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = hook_depot.c; sourceTree = "<group>"; };
@@ -100,12 +139,12 @@
 		8BFA2256C5E0B1D0BACD2DE3 /* Makefile */ = {isa = PBXFileReference; path = Makefile; sourceTree = "<group>"; };
 		8E389131FAD1735A7D44C1AA /* hook_ticket.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = hook_ticket.c; sourceTree = "<group>"; };
 		903CE5FAC2DFF34ABE9C992A /* ConfigStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigStore.swift; sourceTree = "<group>"; };
+		904ED9FA539D792C529D04ED /* GameBrowserViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameBrowserViewController.swift; sourceTree = "<group>"; };
 		9200F821833408FF5F7C5915 /* ctx.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = ctx.c; sourceTree = "<group>"; };
-		939AB583D5B425122E45C544 /* aob_probe.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = aob_probe.c; sourceTree = "<group>"; };
-		93DE17924F218DA47B8F2AD2 /* macSteam.app */ = {isa = PBXFileReference; lastKnownFileType = wrapper.application; path = macSteam.app; sourceTree = "<group>"; };
+		9466B14CB40CC5850A200121 /* SteamLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SteamLibrary.swift; sourceTree = "<group>"; };
 		94CAD8EC207DD6E316BC7317 /* depot.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = depot.c; sourceTree = "<group>"; };
 		96C35A928329C7496C0F8712 /* anchor.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = anchor.c; sourceTree = "<group>"; };
-		9ADFBAEE4BF0B1B244DF7CBE /* macSteam */ = {isa = PBXFileReference; path = macSteam; sourceTree = "<group>"; };
+		9C32E4EA0409B38049E63054 /* AppDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDetailView.swift; sourceTree = "<group>"; };
 		9CB1C6C4E7B1968453AF4E04 /* hook_dlc.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = hook_dlc.c; sourceTree = "<group>"; };
 		9CD6F01B3FC167D2E4913CBA /* StepFailure.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StepFailure.swift; sourceTree = "<group>"; };
 		A0B8F422D587B1FD6C261D53 /* apps.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = apps.h; sourceTree = "<group>"; };
@@ -122,8 +161,11 @@
 		B70CFC9693D9732EB3041ECC /* hex.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = hex.c; sourceTree = "<group>"; };
 		B9610C69612C8884479522AA /* hooks.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = hooks.c; sourceTree = "<group>"; };
 		B961D6E9C6BE1545FFF6F7DE /* session.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = session.c; sourceTree = "<group>"; };
+		B9FCCB9DE542BD2328D84E9F /* LibraryStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryStatus.swift; sourceTree = "<group>"; };
 		BC7F9E7C2E5548DF28E74076 /* hook_license.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = hook_license.c; sourceTree = "<group>"; };
 		BD4C5C7602D5BB11A2FDECF9 /* LuaManifest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LuaManifest.swift; sourceTree = "<group>"; };
+		BE0121C1E20DE33DC7878D7E /* appinfo.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = appinfo.c; sourceTree = "<group>"; };
+		BE802E3DD600DF00F68F8120 /* LuaToolsFetchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LuaToolsFetchView.swift; sourceTree = "<group>"; };
 		C0D8696A498BDB94DF40E2B5 /* Makefile */ = {isa = PBXFileReference; path = Makefile; sourceTree = "<group>"; };
 		C901772F1F2152D0F4A510FA /* hex.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = hex.h; sourceTree = "<group>"; };
 		CA713A95B53A14A4E5B8077A /* DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystem.swift; sourceTree = "<group>"; };
@@ -131,17 +173,20 @@
 		CF10CE7907305E518E936622 /* PackageServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackageServer.swift; sourceTree = "<group>"; };
 		D8D0BD68B24BA51E2A42FDE9 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
 		D95B81BBDE522D1F417F3599 /* hook_stats.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = hook_stats.c; sourceTree = "<group>"; };
+		DB10775CF76EC60E7055220D /* DelayedAction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DelayedAction.swift; sourceTree = "<group>"; };
 		DB16123FC5500F4323CB5F70 /* loader.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = loader.c; sourceTree = "<group>"; };
 		DC29ED53A77D88C3772FE750 /* SteamBundleInstaller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SteamBundleInstaller.swift; sourceTree = "<group>"; };
+		DF105B918551F46499F6FCD9 /* AppCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppCardView.swift; sourceTree = "<group>"; };
 		E2F527C859C2B5BCB42EDD0C /* hook_package.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = hook_package.c; sourceTree = "<group>"; };
-		EA329D034FBD1F6A47EF2FB0 /* InstallViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstallViewController.swift; sourceTree = "<group>"; };
-		ED9C4BCECFB3EEEE8981243C /* RepairViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RepairViewController.swift; sourceTree = "<group>"; };
+		E3E53551DD7308837F4F6DFB /* SteamStoreModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SteamStoreModels.swift; sourceTree = "<group>"; };
+		EB032AE615C6C29ABDB7E436 /* LuaToolsAuth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LuaToolsAuth.swift; sourceTree = "<group>"; };
 		F279B8792535DE812DA27E7A /* version.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = version.h; sourceTree = "<group>"; };
 		F2CA924DCA32509E3A64D778 /* apps.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = apps.c; sourceTree = "<group>"; };
 		F5384176F2D8EFBB6C1ABAFC /* ctx.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ctx.h; sourceTree = "<group>"; };
 		F69E282893128DA01594B4FF /* Paths.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Paths.swift; sourceTree = "<group>"; };
 		F6E121533D3A1244B6A929A8 /* reconcile.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = reconcile.c; sourceTree = "<group>"; };
 		F725E77B4613A570D32F59FF /* MacsteamConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacsteamConfig.swift; sourceTree = "<group>"; };
+		F7AB311EDB36C7433E06A769 /* SteamSetupViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SteamSetupViewController.swift; sourceTree = "<group>"; };
 		FB5E1ECB5A1321179A6C2267 /* log.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = log.c; sourceTree = "<group>"; };
 		FB775E8332709FBB761A68AB /* ConfigViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigViewController.swift; sourceTree = "<group>"; };
 		FD2A14FC07A01E3E8371C2AF /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -168,6 +213,7 @@
 				74E9ACDE1B9955409A96B76A /* depot.h */,
 				837AF12554001F72AB3C3060 /* dlc.c */,
 				2CD26FB6DE970B37485791AE /* dlc.h */,
+				45360B6174775835A6AF8140 /* license_merge.h */,
 				39606594953D55CF4263DAD1 /* license.c */,
 				444544E27FB73F0EC92152D6 /* license.h */,
 				3C4717BFBFF48D52335E4BD1 /* package.c */,
@@ -184,20 +230,10 @@
 			isa = PBXGroup;
 			children = (
 				39C1855AC1CD43DCD949A38E /* build.sh */,
+				8352BAB2238BAEBBF4C2A19C /* release.sh */,
+				213256179BA1E42C6AF731EB /* setup-local-signing.sh */,
 			);
 			path = scripts;
-			sourceTree = "<group>";
-		};
-		4BA6FD345B8A1344B422D880 /* tests */ = {
-			isa = PBXGroup;
-			children = (
-				1D804E349E9128911B8DCECD /* anchor_probe.c */,
-				939AB583D5B425122E45C544 /* aob_probe.c */,
-				7D14C720EFDA44E4E3972527 /* config_probe.c */,
-				10FC707F93D1015261FAECA4 /* stats_resolve_probe.c */,
-				2B336303B6593BA24509A30F /* webpatch_probe.c */,
-			);
-			path = tests;
 			sourceTree = "<group>";
 		};
 		5383426282C181A072012115 /* Products */ = {
@@ -221,15 +257,6 @@
 				89381332819B970C11716E37 /* sigdb.h */,
 			);
 			path = resolver;
-			sourceTree = "<group>";
-		};
-		78085BBFB8E6A5A2ED5527A0 /* build */ = {
-			isa = PBXGroup;
-			children = (
-				9ADFBAEE4BF0B1B244DF7CBE /* macSteam */,
-				93DE17924F218DA47B8F2AD2 /* macSteam.app */,
-			);
-			path = build;
 			sourceTree = "<group>";
 		};
 		80C3121E03FC8DB5D499A191 /* src */ = {
@@ -260,6 +287,8 @@
 		95E6B534445C40AA9B717501 /* util */ = {
 			isa = PBXGroup;
 			children = (
+				BE0121C1E20DE33DC7878D7E /* appinfo.c */,
+				76A2388646B6DF8412ABDBAE /* appinfo.h */,
 				B6A23E431A37D8D8DC498D05 /* file.c */,
 				02BA9FF4940B7DBD215F9019 /* file.h */,
 				B70CFC9693D9732EB3041ECC /* hex.c */,
@@ -276,9 +305,9 @@
 				8BFA2256C5E0B1D0BACD2DE3 /* Makefile */,
 				AEA70D14CF9AB90F16EC75C2 /* launcher */,
 				B4577B57EDEAF95AA2FA861D /* macsteam-app */,
+				C6D0292E9F5785D04DD178B2 /* probes */,
 				462C55FBE5E9DC284ED91D6D /* scripts */,
 				80C3121E03FC8DB5D499A191 /* src */,
-				4BA6FD345B8A1344B422D880 /* tests */,
 				5383426282C181A072012115 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -299,7 +328,6 @@
 				AE68CD9D365A42039050E4F0 /* macSteam.icns */,
 				C0D8696A498BDB94DF40E2B5 /* Makefile */,
 				339A17D85D89AFF61296E614 /* spawn_client.c */,
-				78085BBFB8E6A5A2ED5527A0 /* build */,
 			);
 			path = launcher;
 			sourceTree = "<group>";
@@ -307,6 +335,7 @@
 		B4577B57EDEAF95AA2FA861D /* macsteam-app */ = {
 			isa = PBXGroup;
 			children = (
+				620C253C311F24BE1461C9B0 /* AppIcon.icon */,
 				811E7F24CC451AA20D7E8646 /* Sources */,
 			);
 			path = "macsteam-app";
@@ -327,36 +356,67 @@
 				86592EA528C00BD6EBE651D3 /* hook_whatsnew.c */,
 				B9610C69612C8884479522AA /* hooks.c */,
 				A2D04BC391E61B91B06B5559 /* hooks.h */,
+				5F78666F7E9EA598407817EA /* relaunch_env.h */,
 			);
 			path = hooks;
+			sourceTree = "<group>";
+		};
+		C6D0292E9F5785D04DD178B2 /* probes */ = {
+			isa = PBXGroup;
+			children = (
+				6D0434EB546FBDF914CD9715 /* license_merge_probe.c */,
+				787173FC1DF2CCF82A516CBB /* relaunch_env_probe.c */,
+			);
+			path = probes;
 			sourceTree = "<group>";
 		};
 		DFCE12C6BDCD23268F044647 /* MacsteamApp */ = {
 			isa = PBXGroup;
 			children = (
 				189DFCF8994448D9223DF875 /* AppCardListView.swift */,
+				DF105B918551F46499F6FCD9 /* AppCardView.swift */,
 				0AF53423D1C5852034F7E2BD /* AppDelegate.swift */,
+				9C32E4EA0409B38049E63054 /* AppDetailView.swift */,
 				903CE5FAC2DFF34ABE9C992A /* ConfigStore.swift */,
 				FB775E8332709FBB761A68AB /* ConfigViewController.swift */,
+				DB10775CF76EC60E7055220D /* DelayedAction.swift */,
 				CA713A95B53A14A4E5B8077A /* DesignSystem.swift */,
+				904ED9FA539D792C529D04ED /* GameBrowserViewController.swift */,
+				31E7671D31943ED2A3C8A3CC /* GamePreviewView.swift */,
 				CBFF5425A91A8227C1E5C649 /* GameReviewCell.swift */,
+				235EBF1F1D5060FDF6137810 /* GameSearchBar.swift */,
+				4345EDC9A1751D71AE90D6BC /* ImageViewer.swift */,
 				B1A8858DD3858C37AD23F2A9 /* ImportDropViews.swift */,
 				1035A226D59181C9B97FB634 /* ImportViewController.swift */,
-				EA329D034FBD1F6A47EF2FB0 /* InstallViewController.swift */,
+				20AC3E66342396D0F89FDA84 /* KeychainStore.swift */,
+				B9FCCB9DE542BD2328D84E9F /* LibraryStatus.swift */,
+				6D399C293C979532A2A29C8F /* LogExporter.swift */,
+				05AA388C47691A1B0E171C4A /* LoopbackCallbackServer.swift */,
 				BD4C5C7602D5BB11A2FDECF9 /* LuaManifest.swift */,
+				7A806A528C47A813B782BF45 /* LuaToolsAccountSettings.swift */,
+				EB032AE615C6C29ABDB7E436 /* LuaToolsAuth.swift */,
+				42D0A59A3AE0001FEA3E8B1D /* LuaToolsClient.swift */,
+				BE802E3DD600DF00F68F8120 /* LuaToolsFetchView.swift */,
+				4E197B8A81E7C1872AA55628 /* LuaToolsSignIn.swift */,
 				278D608A4C94651FCD5CC9D3 /* MacCrab.swift */,
 				F725E77B4613A570D32F59FF /* MacsteamConfig.swift */,
 				D8D0BD68B24BA51E2A42FDE9 /* main.swift */,
 				4C3B1CF8DCCC7E041C9A699D /* MainViewController.swift */,
+				21126E13BC7F69EC0D2FF9A5 /* NotProtonStatus.swift */,
 				51154C606410C8B19556C18D /* PackageFetcher.swift */,
 				CF10CE7907305E518E936622 /* PackageServer.swift */,
+				51936C5DCE06097CB2BCDDA1 /* PageScroll.swift */,
 				F69E282893128DA01594B4FF /* Paths.swift */,
-				ED9C4BCECFB3EEEE8981243C /* RepairViewController.swift */,
+				4F57486D3BB751D875B63407 /* RestartSteamBanner.swift */,
 				752BE70E2EB8396C53E8B095 /* SidebarViewController.swift */,
 				DC29ED53A77D88C3772FE750 /* SteamBundleInstaller.swift */,
 				6D7294804272AFFDEF86E5EF /* SteamInstaller.swift */,
+				9466B14CB40CC5850A200121 /* SteamLibrary.swift */,
+				F7AB311EDB36C7433E06A769 /* SteamSetupViewController.swift */,
 				B22A1DE83F5FBF0A4004D88D /* SteamStoreClient.swift */,
+				E3E53551DD7308837F4F6DFB /* SteamStoreModels.swift */,
 				9CD6F01B3FC167D2E4913CBA /* StepFailure.swift */,
+				6FB25A0A551D503B420B8054 /* StoreViews.swift */,
 				17110BF276D8FFBDC908BC32 /* Subprocess.swift */,
 				0B35049B5E0AC70E90976A8E /* UpdaterManager.swift */,
 				662D8C8E389091E1FEBC0285 /* ZipImporter.swift */,
@@ -427,7 +487,7 @@
 			buildConfigurationList = 3EA005ECDF455DCF90CA1C53 /* Build configuration list for PBXNativeTarget "MacsteamApp" */;
 			buildPhases = (
 				AE78DC61EBE204677CBD01EF /* Sources */,
-				D8653040DE87F8BF7B08662D /* Embed payload, signatures, and icon */,
+				6362681D9CC4C6831902DF2C /* Embed payload and signatures */,
 				2D02E89B7E7748280FE386D2 /* Resources */,
 				54C2B4D050DCC21BE9A6A01B /* Frameworks */,
 			);
@@ -496,6 +556,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F880F316278B5A2197276E7C /* AppIcon.icon in Resources */,
 				4938DA2825326DF3B304C5C4 /* (null) in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -503,7 +564,7 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		D8653040DE87F8BF7B08662D /* Embed payload, signatures, and icon */ = {
+		6362681D9CC4C6831902DF2C /* Embed payload and signatures */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
 			buildActionMask = 2147483647;
@@ -513,14 +574,14 @@
 			);
 			inputPaths = (
 			);
-			name = "Embed payload, signatures, and icon";
+			name = "Embed payload and signatures";
 			outputFileListPaths = (
 			);
 			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -euo pipefail\nSRC=\"$SRCROOT/out/macsteam.dylib\"\nRES_DIR=\"$BUILT_PRODUCTS_DIR/$CONTENTS_FOLDER_PATH/Resources\"\nif [ ! -f \"$SRC\" ]; then\n  echo \"error: $SRC missing (macsteam-dylib target should have built it)\" >&2\n  exit 1\nfi\nmkdir -p \"$RES_DIR\"\ncp \"$SRC\" \"$RES_DIR/macsteam.dylib\"\necho \"embedded $SRC -> $RES_DIR/macsteam.dylib\"\n\nMS_VERSION=$(sed -n 's/.*MACSTEAM_VERSION[[:space:]]*\"\\(.*\\)\".*/\\1/p' \"$SRCROOT/src/version.h\")\nprintf '%s' \"$MS_VERSION\" > \"$RES_DIR/macsteam.dylib.version\"\n\nSIG_SRC=\"$SRCROOT/signatures\"\nif [ -d \"$SIG_SRC\" ]; then\n  rm -rf \"$RES_DIR/signatures\"\n  cp -R \"$SIG_SRC\" \"$RES_DIR/signatures\"\nelse\n  echo \"warning: $SIG_SRC missing -- hooks won't resolve without signatures\" >&2\nfi\n\nICON_SRC=\"$SRCROOT/macsteam-app/AppIcon.icns\"\nif [ -f \"$ICON_SRC\" ]; then\n  cp \"$ICON_SRC\" \"$RES_DIR/AppIcon.icns\"\nelse\n  echo \"warning: $ICON_SRC missing -- run make_app.sh once to generate it\" >&2\nfi\n";
+			shellScript = "set -euo pipefail\nSRC=\"$SRCROOT/out/macsteam.dylib\"\nRES_DIR=\"$BUILT_PRODUCTS_DIR/$CONTENTS_FOLDER_PATH/Resources\"\nif [ ! -f \"$SRC\" ]; then\n  echo \"error: $SRC missing (macsteam-dylib target should have built it)\" >&2\n  exit 1\nfi\nmkdir -p \"$RES_DIR\"\ncp \"$SRC\" \"$RES_DIR/macsteam.dylib\"\necho \"embedded $SRC -> $RES_DIR/macsteam.dylib\"\n\nMS_VERSION=$(sed -n 's/.*MACSTEAM_VERSION[[:space:]]*\"\\(.*\\)\".*/\\1/p' \"$SRCROOT/src/version.h\")\nprintf '%s' \"$MS_VERSION\" > \"$RES_DIR/macsteam.dylib.version\"\n\nSIG_SRC=\"$SRCROOT/signatures\"\nif [ -d \"$SIG_SRC\" ]; then\n  rm -rf \"$RES_DIR/signatures\"\n  cp -R \"$SIG_SRC\" \"$RES_DIR/signatures\"\nelse\n  echo \"warning: $SIG_SRC missing -- hooks won't resolve without signatures\" >&2\nfi\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -537,27 +598,48 @@
 			buildActionMask = 2147483647;
 			files = (
 				278FDA572C9F5AAC5B46DB17 /* AppCardListView.swift in Sources */,
+				842337AF9B9AEE33C052ACDA /* AppCardView.swift in Sources */,
 				C6C8555768D5266BC25C3C6A /* AppDelegate.swift in Sources */,
+				B8DBD66FA7CEDF1776A1DAD3 /* AppDetailView.swift in Sources */,
 				95CB2D4FD35820C8E0BDEAF1 /* ConfigStore.swift in Sources */,
 				B4DD3956CFABEFD36653E4B4 /* ConfigViewController.swift in Sources */,
+				D8394F822D4910220E0751C2 /* DelayedAction.swift in Sources */,
 				0ADB1C9603F44951D9F03C48 /* DesignSystem.swift in Sources */,
+				4F80F6C47035A77FE2820427 /* GameBrowserViewController.swift in Sources */,
+				541BD500D8D563CC1256A502 /* GamePreviewView.swift in Sources */,
 				11F50264AF1768A2596E5D58 /* GameReviewCell.swift in Sources */,
+				899400F1BDC12648BCDA9A22 /* GameSearchBar.swift in Sources */,
+				5C17576DF7DC377A8BBFAA3F /* ImageViewer.swift in Sources */,
 				BEC5A3D01AC72E63330D7BA4 /* ImportDropViews.swift in Sources */,
 				BAB300C772084F35C44A0525 /* ImportViewController.swift in Sources */,
-				CB9548875259704AEBC19330 /* InstallViewController.swift in Sources */,
+				2007287BFF0184482531532D /* KeychainStore.swift in Sources */,
+				DAEEC969A184F44807E87964 /* LibraryStatus.swift in Sources */,
+				88FAA105A00513967F0CF343 /* LogExporter.swift in Sources */,
+				FBF1AE062A589AE930F96564 /* LoopbackCallbackServer.swift in Sources */,
 				E329E1FDCD5BA91A8A9D9B66 /* LuaManifest.swift in Sources */,
+				8C4CA88961A9480815FAB77A /* LuaToolsAccountSettings.swift in Sources */,
+				F826C432149F66A5474D5D12 /* LuaToolsAuth.swift in Sources */,
+				CE3D52DF7355103E5C8F0665 /* LuaToolsClient.swift in Sources */,
+				816931C4E929CFAABE31F97D /* LuaToolsFetchView.swift in Sources */,
+				859BB57D93A2197F6476AA52 /* LuaToolsSignIn.swift in Sources */,
 				DDDFEB13CFE7D84D5538AE7A /* MacCrab.swift in Sources */,
 				90A4D190A38226018B3C7EC6 /* MacsteamConfig.swift in Sources */,
 				0DE826FCF7922BF50EBFAE0C /* MainViewController.swift in Sources */,
+				0C291FC36DF37DBF4E4D19C0 /* NotProtonStatus.swift in Sources */,
 				4F77223A6B45AB29AD76B586 /* PackageFetcher.swift in Sources */,
 				0DF2544A2A562E04F001C975 /* PackageServer.swift in Sources */,
+				259A61F35D83BDED0308955B /* PageScroll.swift in Sources */,
 				39477E154A03C89EF9EA5042 /* Paths.swift in Sources */,
-				9CE8261F20C2725124C794A6 /* RepairViewController.swift in Sources */,
+				C6642514BD94FCBB20C82E45 /* RestartSteamBanner.swift in Sources */,
 				D3ACBC8F91B77713DFE52F88 /* SidebarViewController.swift in Sources */,
 				1ED97326E624D8DF11E97EA8 /* SteamBundleInstaller.swift in Sources */,
 				9B3724786DA3F6A0A5680A1D /* SteamInstaller.swift in Sources */,
+				DC9606F914F0D0FBAED00F0F /* SteamLibrary.swift in Sources */,
+				E53DA0DEC99539247635E76E /* SteamSetupViewController.swift in Sources */,
 				071881A12021FB821F1BC8C4 /* SteamStoreClient.swift in Sources */,
+				C7F7B5B118B2DD6847A4BFEC /* SteamStoreModels.swift in Sources */,
 				0B2BC150C8706A443968C56D /* StepFailure.swift in Sources */,
+				8813F853E8332A05F40865E9 /* StoreViews.swift in Sources */,
 				5DC5B2939C7FB74A8655B606 /* Subprocess.swift in Sources */,
 				16D29F8D4E92296162760498 /* UpdaterManager.swift in Sources */,
 				1594B0225BA15CD36DD86019 /* ZipImporter.swift in Sources */,
@@ -658,9 +740,9 @@
 		56C1B8D006DD618B340B06E6 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = "";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 10;
+				CURRENT_PROJECT_VERSION = 18;
 				EXECUTABLE_NAME = MacsteamApp;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "macsteam-app/Info.plist";
@@ -668,7 +750,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.7.1;
+				MARKETING_VERSION = "1.1.2-plus";
 				PRODUCT_BUNDLE_IDENTIFIER = com.macsteam.app;
 				PRODUCT_MODULE_NAME = MacsteamApp;
 				PRODUCT_NAME = Macsteam;
@@ -758,9 +840,9 @@
 		F06AE1C75EE38A72CC72EE02 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = "";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 10;
+				CURRENT_PROJECT_VERSION = 18;
 				EXECUTABLE_NAME = MacsteamApp;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "macsteam-app/Info.plist";
@@ -768,7 +850,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.7.1;
+				MARKETING_VERSION = "1.1.2-plus";
 				PRODUCT_BUNDLE_IDENTIFIER = com.macsteam.app;
 				PRODUCT_MODULE_NAME = MacsteamApp;
 				PRODUCT_NAME = Macsteam;
@@ -780,7 +862,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				COMBINE_HIDPI_IMAGES = YES;
-				INFOPLIST_FILE = launcher/build/macSteam.app/Contents/Info.plist;
+				INFOPLIST_FILE = launcher/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -794,7 +876,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				COMBINE_HIDPI_IMAGES = YES;
-				INFOPLIST_FILE = launcher/build/macSteam.app/Contents/Info.plist;
+				INFOPLIST_FILE = launcher/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
